@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi hiển thị của TV3 (Dashboard, Thống kê, Tìm kiếm, CSV). Android tự gộp mọi file trong values/. -->
+<resources>
+    <!-- Chung -->
+    <string name="stats_income">Thu</string>
+    <string name="stats_expense">Chi</string>
+    <string name="stats_total">Tổng</string>
+    <string name="stats_prev">Kỳ trước</string>
+    <string name="stats_next">Kỳ sau</string>
+    <string name="stats_back">Quay lại</string>
+    <string name="stats_no_data">Chưa có dữ liệu trong kỳ này</string>
+
+    <!-- Dashboard -->
+    <string name="stats_title_home">Tổng quan</string>
+    <string name="stats_total_balance">Tổng tài sản</string>
+    <string name="stats_net">Chênh lệch</string>
+    <string name="stats_this_month">Về tháng này</string>
+    <string name="stats_month_summary">Trong tháng</string>
+    <string name="stats_recent">Giao dịch gần đây</string>
+    <string name="stats_see_all">Xem tất cả</string>
+    <string name="stats_recent_empty">Tháng này chưa có giao dịch. Bấm + để thêm khoản thu/chi đầu tiên.</string>
+    <string name="stats_search">Tìm kiếm</string>
+    <string name="stats_demo_title">Sinh dữ liệu demo</string>
+    <string name="stats_demo_message">Thêm 2000 giao dịch mẫu trong 12 tháng gần nhất và đo thời gian truy vấn? Chức năng này chỉ có ở bản debug.</string>
+
+    <!-- Bộ chọn kỳ -->
+    <string name="stats_period_day">Ngày</string>
+    <string name="stats_period_week">Tuần</string>
+    <string name="stats_period_month">Tháng</string>
+    <string name="stats_period_year">Năm</string>
+    <string name="stats_period_custom">Tùy chọn</string>
+    <string name="stats_pick_range">Chọn khoảng ngày</string>
+
+    <!-- Thống kê -->
+    <string name="stats_title">Thống kê</string>
+    <string name="stats_pie_title">Cơ cấu theo danh mục</string>
+    <string name="stats_bar_title_month">Thu – chi theo tháng</string>
+    <string name="stats_bar_title_day">Thu – chi theo ngày</string>
+    <string name="stats_bar_hint">Chạm vào một cột để xem số tiền chính xác</string>
+    <string name="stats_bar_detail">%1$s · Thu %2$s · Chi %3$s</string>
+    <string name="stats_insights_title">Nhận xét nhanh</string>
+    <string name="stats_insight_top">Chi nhiều nhất: %1$s, %2$s (%3$s tổng chi)</string>
+    <string name="stats_insight_no_expense">Kỳ này chưa có khoản chi nào.</string>
+    <string name="stats_insight_avg">Trung bình mỗi ngày chi %1$s</string>
+    <string name="stats_insight_more">Chi nhiều hơn kỳ trước %1$d%%</string>
+    <string name="stats_insight_less">Chi ít hơn kỳ trước %1$d%%</string>
+    <string name="stats_insight_same">Chi tiêu bằng kỳ trước</string>
+    <string name="stats_insight_no_previous">Kỳ trước không có khoản chi để so sánh.</string>
+
+    <!-- Tìm kiếm và lọc -->
+    <string name="stats_search_hint">Tìm trong ghi chú, tên danh mục</string>
+    <string name="stats_filter">Bộ lọc</string>
+    <string name="stats_search_count">%1$d giao dịch</string>
+    <string name="stats_search_empty">Không tìm thấy giao dịch phù hợp. Thử bỏ bớt bộ lọc.</string>
+    <string name="stats_filter_type">Loại</string>
+    <string name="stats_filter_all">Tất cả</string>
+    <string name="stats_filter_category">Danh mục</string>
+    <string name="stats_filter_wallet">Ví</string>
+    <string name="stats_filter_amount">Khoảng tiền (đồng)</string>
+    <string name="stats_filter_min">Từ</string>
+    <string name="stats_filter_max">Đến</string>
+    <string name="stats_filter_date">Khoảng ngày</string>
+    <string name="stats_filter_any_date">Mọi ngày</string>
+    <string name="stats_filter_clear_date">Bỏ chọn ngày</string>
+    <string name="stats_filter_amount_invalid">Số tiền không hợp lệ</string>
+    <string name="stats_filter_amount_range">Số tiền \"Đến\" phải lớn hơn hoặc bằng \"Từ\"</string>
+    <string name="stats_reset">Đặt lại</string>
+    <string name="stats_apply">Áp dụng</string>
+
+    <!-- Xuất CSV -->
+    <string name="stats_export">Xuất CSV</string>
+    <string name="stats_export_done">Đã xuất %1$d giao dịch</string>
+    <string name="stats_export_failed">Xuất file thất bại. Hãy thử chọn nơi lưu khác.</string>
+    <string name="stats_share">Chia sẻ</string>
+</resources>

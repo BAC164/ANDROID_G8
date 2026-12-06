@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Graph con của TV3: Tổng quan, Thống kê, Tìm kiếm.
+    TV1 nhúng vào nav_main.xml bằng:   <include app:graph="@navigation/nav_stats" />
+
+    Để BottomNavigationView tự điều hướng (NavigationUI), id các mục trong menu_bottom_nav.xml
+    phải TRÙNG id destination:  tab "Tổng quan" = @id/homeFragment,  tab "Thống kê" = @id/statsFragment.
+    Nếu Tổng quan là màn mở đầu của app, đặt app:startDestination="@id/nav_stats_graph" trong nav_main.xml.
+-->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_stats_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.btlandroi.ui.home.HomeFragment"
+        android:label="@string/stats_title_home"
+        tools:layout="@layout/fragment_home">
+        <action
+            android:id="@+id/action_home_to_search"
+            app:destination="@id/searchFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/statsFragment"
+        android:name="com.example.btlandroi.ui.stats.StatsFragment"
+        android:label="@string/stats_title"
+        tools:layout="@layout/fragment_stats">
+        <!-- Đối số truyền qua Bundle với khóa SearchFilter.ARG_* (không cần plugin Safe Args) -->
+        <action
+            android:id="@+id/action_stats_to_search"
+            app:destination="@id/searchFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/searchFragment"
+        android:name="com.example.btlandroi.ui.search.SearchFragment"
+        android:label="@string/stats_search"
+        tools:layout="@layout/fragment_search" />
+</navigation>

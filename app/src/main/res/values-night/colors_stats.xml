@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màu sáng hơn cho nền tối để đủ độ tương phản. -->
+<resources>
+    <color name="stats_income">#66BB6A</color>
+    <color name="stats_expense">#EF5350</color>
+</resources>

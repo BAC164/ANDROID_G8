@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màu riêng của TV3. Nếu design system của TV2 đã có màu thu/chi thì đổi 2 dòng này
+     thành tham chiếu, ví dụ: <color name="stats_income">@color/income</color> -->
+<resources>
+    <color name="stats_income">#2E7D32</color>
+    <color name="stats_expense">#E53935</color>
+</resources>

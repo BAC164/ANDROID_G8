@@ -105,7 +105,7 @@ public class WalletListFragment extends Fragment {
         d.actType.setText(typeNames[type[0]], false);
         d.actType.setOnItemClickListener((p, v, pos, id) -> type[0] = typeIds[pos]);
 
-        d.etBalance.addTextChangedListener(new AmountInput.Watcher(d.etBalance));
+        AmountInput.attach(d.etBalance);
         if (editing != null) {
             d.etName.setText(editing.name);
             d.etBalance.setText(AmountInput.format(editing.initialBalance));

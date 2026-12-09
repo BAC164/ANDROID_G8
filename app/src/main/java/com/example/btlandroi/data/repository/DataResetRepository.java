@@ -15,13 +15,17 @@ import com.example.btlandroi.util.AppExecutors;
 public class DataResetRepository {
 
     private final AppDatabase db;
+    @androidx.annotation.Nullable private final Application app;
 
     public DataResetRepository(@NonNull Application app) {
-        this(AppDatabase.getInstance(app));
+        this.db = AppDatabase.getInstance(app);
+        this.app = app;
     }
 
+    /** Dùng trong test (không có Application nên không xóa cờ cảnh báo). */
     public DataResetRepository(@NonNull AppDatabase db) {
         this.db = db;
+        this.app = null;
     }
 
     /** Chạy ở luồng nền; {@code onDone} được gọi ở luồng chính. */
@@ -35,5 +39,7 @@ public class DataResetRepository {
     public void resetAllSync() {
         db.clearAllTables();
         DefaultData.seed(db);
+        // Cờ "đã cảnh báo ngân sách" gắn với dữ liệu cũ nên cũng phải xóa.
+        if (app != null) com.example.btlandroi.notification.BudgetAlertStore.clearAll(app);
     }
 }

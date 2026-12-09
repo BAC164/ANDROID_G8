@@ -77,6 +77,16 @@ public final class AmountInput {
         return formatted.length();
     }
 
+    /**
+     * Cấu hình một ô nhập tiền: bàn phím số, cho phép dấu '.' do Watcher chèn, tự định dạng 1.250.000.
+     * (android:inputType="number" trong XML sẽ chặn dấu '.', nên phải gọi hàm này thay vì chỉ gắn Watcher.)
+     */
+    public static void attach(@NonNull EditText editText) {
+        editText.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789."));
+        editText.setRawInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        editText.addTextChangedListener(new Watcher(editText));
+    }
+
     /** Gắn vào ô nhập: {@code editText.addTextChangedListener(new AmountInput.Watcher(editText))}. */
     public static final class Watcher implements TextWatcher {
         private final EditText editText;

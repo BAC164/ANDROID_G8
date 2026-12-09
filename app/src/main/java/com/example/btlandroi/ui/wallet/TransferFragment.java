@@ -52,7 +52,7 @@ public class TransferFragment extends Fragment {
         }
         binding.toolbar.setNavigationOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigateUp());
-        binding.etAmount.addTextChangedListener(new AmountInput.Watcher(binding.etAmount));
+        AmountInput.attach(binding.etAmount);
         binding.etAmount.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }

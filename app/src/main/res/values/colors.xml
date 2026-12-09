@@ -4,4 +4,8 @@
     <color name="brand_primary">#00796B</color>
     <color name="income">#2E7D32</color>
     <color name="expense">#E53935</color>
+    <!-- Ngưỡng ngân sách (T4.6): < 80% xanh, 80–100% cam, > 100% đỏ -->
+    <color name="budget_ok">#2E7D32</color>
+    <color name="budget_warning">#FB8C00</color>
+    <color name="budget_exceeded">#E53935</color>
 </resources>

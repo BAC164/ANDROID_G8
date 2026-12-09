@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi của Ngân sách. Chủ sở hữu: TV4. -->
+<resources>
+    <string name="budget_title">Ngân sách</string>
+    <string name="budget_prev_month">Tháng trước</string>
+    <string name="budget_next_month">Tháng sau</string>
+    <string name="budget_month_label">Tháng %1$d/%2$d</string>
+    <string name="budget_summary">Đã chi %1$s / %2$s</string>
+    <string name="budget_empty">Tháng này chưa có ngân sách. Bấm + để đặt hạn mức chi cho một danh mục.</string>
+    <string name="budget_add">Thêm ngân sách</string>
+    <string name="budget_edit">Sửa ngân sách</string>
+    <string name="budget_category">Danh mục chi</string>
+    <string name="budget_limit">Hạn mức</string>
+    <string name="budget_spent_of">%1$s / %2$s</string>
+    <string name="budget_percent">%1$d%%</string>
+    <string name="budget_remaining">Còn lại %1$s</string>
+    <string name="budget_over_by">Vượt %1$s</string>
+    <string name="budget_saved">Đã lưu ngân sách</string>
+    <string name="budget_deleted">Đã xóa ngân sách</string>
+    <string name="budget_error_category">Hãy chọn một danh mục chi</string>
+    <string name="budget_error_amount">Hạn mức phải lớn hơn 0</string>
+    <string name="budget_error_month">Tháng không hợp lệ</string>
+    <string name="budget_error_duplicate">Danh mục này đã có ngân sách trong tháng</string>
+    <string name="budget_no_category">Chưa có danh mục chi nào để đặt ngân sách</string>
+</resources>

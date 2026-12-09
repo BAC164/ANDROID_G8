@@ -151,6 +151,31 @@ public class WalletListFragment extends Fragment {
     }
 
     private void confirmDelete(@NonNull Wallet w) {
+        List<WalletWithBalance> others = new ArrayList<>();
+        for (WalletWithBalance x : current) if (x.wallet.id != w.id) others.add(x);
+        vm.countTransactions(w.id, n -> {
+            if (binding == null) return;
+            // Ví còn giao dịch: cho chọn ví nhận lại các giao dịch rồi mới xóa (tổng tài sản không đổi).
+            if (n > 0 && !others.isEmpty()) {
+                String[] names = new String[others.size()];
+                for (int i = 0; i < names.length; i++) names[i] = others.get(i).wallet.name;
+                int[] picked = {0};
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(getString(R.string.wallet_delete_title, w.name))
+                        .setMessage(getString(R.string.wallet_delete_move_message, n))
+                        .setSingleChoiceItems(names, 0, (dlg, which) -> picked[0] = which)
+                        .setPositiveButton(R.string.category_delete_move_confirm, (dlg, which) ->
+                                vm.delete(w, others.get(picked[0]).wallet.id,
+                                        err -> toast(err == 0 ? R.string.wallet_deleted : err)))
+                        .setNegativeButton(R.string.common_cancel, null)
+                        .show();
+                return;
+            }
+            showPlainDelete(w);
+        });
+    }
+
+    private void showPlainDelete(@NonNull Wallet w) {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(getString(R.string.wallet_delete_title, w.name))
                 .setMessage(R.string.wallet_delete_message)

@@ -59,9 +59,20 @@ public class TransactionListFragment extends Fragment {
         adapter.setGroupByDay(true);
         adapter.setOnItemClickListener(d -> {
             if (d.categoryIsSystem) {
-                // Chuyển khoản gồm 2 giao dịch ghép đôi: sửa một nửa sẽ làm lệch số dư hai ví.
-                Snackbar.make(binding.getRoot(), R.string.transaction_transfer_locked,
-                        Snackbar.LENGTH_SHORT).show();
+                // Chuyển khoản gồm 2 giao dịch ghép đôi: sửa/xóa một nửa sẽ làm lệch số dư hai ví,
+                // nên chỉ cho xóa CẢ CẶP (sau khi xác nhận).
+                if (d.transaction.transferId > 0) {
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(R.string.transaction_transfer_delete_title)
+                            .setMessage(R.string.transaction_transfer_delete_message)
+                            .setPositiveButton(R.string.common_delete, (dlg, w) ->
+                                    vm.deleteTransfer(d.transaction.transferId, n -> { }))
+                            .setNegativeButton(R.string.common_cancel, null)
+                            .show();
+                } else {
+                    Snackbar.make(binding.getRoot(), R.string.transaction_transfer_locked,
+                            Snackbar.LENGTH_SHORT).show();
+                }
                 return;
             }
             TransactionEditFragment.open(NavHostFragment.findNavController(this), d.transaction.id);

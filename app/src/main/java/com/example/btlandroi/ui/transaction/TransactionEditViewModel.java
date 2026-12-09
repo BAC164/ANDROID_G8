@@ -13,6 +13,7 @@ import androidx.lifecycle.Transformations;
 import com.example.btlandroi.data.entity.Category;
 import com.example.btlandroi.data.entity.TransactionEntity;
 import com.example.btlandroi.data.entity.Wallet;
+import com.example.btlandroi.util.AppExecutors;
 import com.example.btlandroi.data.repository.TransactionRepository;
 import com.example.btlandroi.notification.BudgetChecker;
 import com.example.btlandroi.util.Constants;
@@ -39,6 +40,9 @@ public class TransactionEditViewModel extends AndroidViewModel {
     private final MutableLiveData<TransactionForm.Result> errors = new MutableLiveData<>();
     /** Phát MỘT lần khi tải xong giao dịch cần sửa, để Fragment điền số tiền và ghi chú. */
     private final MutableLiveData<TransactionForm> loaded = new MutableLiveData<>();
+
+    /** Phát số dư dự kiến (âm) khi khoản chi làm ví âm; Fragment hỏi xác nhận rồi gọi save(..., true). */
+    private final MutableLiveData<Long> negativeWarning = new MutableLiveData<>();
 
     public final LiveData<List<Category>> categories;
     public final LiveData<List<Wallet>> wallets;
@@ -92,6 +96,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
 
     public LiveData<TransactionForm> getLoaded() { return loaded; }
 
+    public LiveData<Long> getNegativeWarning() { return negativeWarning; }
+
+    public void consumeNegativeWarning() { negativeWarning.setValue(null); }
+
     public void consumeLoaded() { loaded.setValue(null); }
 
     @Nullable public Long getCategoryId() { return categoryId; }
@@ -118,6 +126,11 @@ public class TransactionEditViewModel extends AndroidViewModel {
      * Ghi ở luồng nền; sau khi lưu giao dịch CHI thì gọi hook ngân sách của TV4 (T1.11).
      */
     public void save(@Nullable String amountText, @Nullable String note) {
+        save(amountText, note, false);
+    }
+
+    /** @param balanceConfirmed true khi người dùng đã đồng ý lưu dù ví sẽ âm. */
+    public void save(@Nullable String amountText, @Nullable String note, boolean balanceConfirmed) {
         if (status.getValue() == Status.SAVING || status.getValue() == Status.SAVED) return;
 
         TransactionForm f = new TransactionForm();
@@ -135,6 +148,26 @@ public class TransactionEditViewModel extends AndroidViewModel {
         if (!r.isValid()) return;
 
         TransactionEntity entity = f.toEntity();
+        if (!balanceConfirmed && entity.type == Constants.TYPE_EXPENSE) {
+            status.setValue(Status.SAVING);       // khóa nút Lưu trong lúc kiểm tra số dư
+            repo.projectedBalanceIfNegative(entity, editingId, projected -> {
+                if (projected == null) {
+                    AppExecutors.mainThread().execute(() -> {
+                        status.setValue(Status.EDITING);
+                        persist(entity);
+                    });
+                } else {
+                    status.postValue(Status.EDITING);
+                    negativeWarning.postValue(projected);
+                }
+            });
+            return;
+        }
+        status.setValue(Status.SAVING);
+        persist(entity);
+    }
+
+    private void persist(@NonNull TransactionEntity entity) {
         status.setValue(Status.SAVING);
         Runnable afterSave = () -> {
             status.postValue(Status.SAVED);   // báo giao diện trước, hook ngân sách chạy sau

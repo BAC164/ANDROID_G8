@@ -7,6 +7,7 @@ import androidx.annotation.VisibleForTesting;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.example.btlandroi.data.dao.BudgetDao;
@@ -30,7 +31,7 @@ import com.example.btlandroi.util.Constants;
  * Không có Converters: tiền và ngày đều lưu long, boolean Room tự lưu 0/1.
  */
 @Database(entities = {Wallet.class, Category.class, TransactionEntity.class, Budget.class},
-        version = 1, exportSchema = true)
+        version = 2, exportSchema = true)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract TransactionDao transactionDao();   // TV1
@@ -38,6 +39,21 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract WalletDao walletDao();             // TV2
     public abstract StatsDao statsDao();               // TV3
     public abstract BudgetDao budgetDao();             // TV4
+
+    /** v1 → v2: thêm transferId và ghép các cặp chuyển khoản đã có (cùng danh mục hệ thống, ngày, số tiền). */
+    public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE transactions ADD COLUMN transferId INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("UPDATE transactions SET transferId = id WHERE type = 0 AND categoryId IN "
+                    + "(SELECT id FROM categories WHERE isSystem = 1)");
+            db.execSQL("UPDATE transactions SET transferId = COALESCE((SELECT e.id FROM transactions e "
+                    + "WHERE e.type = 0 AND e.categoryId = transactions.categoryId "
+                    + "AND e.amount = transactions.amount AND e.date = transactions.date "
+                    + "AND e.walletId <> transactions.walletId ORDER BY e.id LIMIT 1), 0) "
+                    + "WHERE type = 1 AND categoryId IN (SELECT id FROM categories WHERE isSystem = 1)");
+        }
+    };
 
     private static volatile AppDatabase INSTANCE;
 
@@ -47,6 +63,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 if (INSTANCE == null) {
                     Context app = ctx.getApplicationContext();
                     INSTANCE = Room.databaseBuilder(app, AppDatabase.class, Constants.DATABASE_NAME)
+                            .addMigrations(MIGRATION_1_2)
                             .addCallback(new Callback() {
                                 @Override
                                 public void onCreate(@NonNull SupportSQLiteDatabase db) {

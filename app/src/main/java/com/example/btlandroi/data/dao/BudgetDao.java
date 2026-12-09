@@ -48,6 +48,9 @@ public interface BudgetDao {
     @Query("SELECT * FROM budgets WHERE categoryId = :categoryId AND month = :month AND year = :year")
     Budget findSync(long categoryId, int month, int year);
 
+    @Query("SELECT * FROM budgets ORDER BY id")
+    List<Budget> allSync();
+
     @Query("SELECT * FROM budgets WHERE id = :id")
     Budget getByIdSync(long id);
 

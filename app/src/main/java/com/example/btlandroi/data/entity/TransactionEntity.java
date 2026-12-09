@@ -2,6 +2,7 @@ package com.example.btlandroi.data.entity;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.Ignore;
@@ -43,6 +44,13 @@ public class TransactionEntity {
     @Nullable
     public String note;
 
+    /**
+     * Mã nhóm của cặp giao dịch chuyển khoản (bằng id của giao dịch chi). 0 = giao dịch thường.
+     * Nhờ mã này xóa được cả hai nửa cùng lúc, tránh làm lệch số dư hai ví.
+     */
+    @ColumnInfo(defaultValue = "0")
+    public long transferId;
+
     public TransactionEntity() { }
 
     /** Bản sao đầy đủ (kể cả id): dùng để hoàn tác sau khi xóa (T1.10). */
@@ -55,5 +63,6 @@ public class TransactionEntity {
         walletId = o.walletId;
         date = o.date;
         note = o.note;
+        transferId = o.transferId;
     }
 }

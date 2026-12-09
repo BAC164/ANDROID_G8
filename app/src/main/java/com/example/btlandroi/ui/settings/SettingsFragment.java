@@ -13,7 +13,10 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.btlandroi.R;
+import com.example.btlandroi.data.repository.BackupRepository;
 import com.example.btlandroi.data.repository.DataResetRepository;
+import com.example.btlandroi.util.AppExecutors;
+import android.app.Application;
 import com.example.btlandroi.databinding.FragmentSettingsBinding;
 import com.example.btlandroi.util.AppSettings;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -55,6 +58,8 @@ public class SettingsFragment extends Fragment {
         // --- Khác
         binding.rowAbout.setOnClickListener(v -> showAbout());
         binding.rowReset.setOnClickListener(v -> confirmReset());
+        binding.rowBackup.setOnClickListener(v -> createBackup.launch("quan-ly-chi-tieu.json"));
+        binding.rowRestore.setOnClickListener(v -> pickBackup.launch(new String[]{"application/json", "*/*"}));
     }
 
     private void go(int action) {
@@ -82,6 +87,51 @@ public class SettingsFragment extends Fragment {
                 .setMessage(getString(R.string.about_message, version))
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
+    }
+
+    // ------------------------------------------------------------------ Sao lưu / khôi phục
+
+    private final androidx.activity.result.ActivityResultLauncher<String> createBackup =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts
+                    .CreateDocument("application/json"), uri -> {
+                if (uri == null) return;
+                new BackupRepository(requireActivity().getApplication()).export(json -> {
+                    try (java.io.OutputStream out = requireContext().getContentResolver().openOutputStream(uri)) {
+                        if (out == null) throw new java.io.IOException("no stream");
+                        out.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                        say(R.string.backup_done);
+                    } catch (java.io.IOException | RuntimeException e) {
+                        say(R.string.backup_failed);
+                    }
+                });
+            });
+
+    private final androidx.activity.result.ActivityResultLauncher<String[]> pickBackup =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts
+                    .OpenDocument(), uri -> {
+                if (uri == null) return;
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.backup_restore_title)
+                        .setMessage(R.string.backup_restore_message)
+                        .setPositiveButton(R.string.backup_restore_confirm, (d, w) -> restoreFrom(uri))
+                        .setNegativeButton(R.string.common_cancel, null)
+                        .show();
+            });
+
+    private void restoreFrom(@NonNull android.net.Uri uri) {
+        Application app = requireActivity().getApplication();
+        AppExecutors.diskIO().execute(() -> {
+            String json = null;
+            try (java.io.InputStream in = app.getContentResolver().openInputStream(uri)) {
+                if (in != null) json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            } catch (java.io.IOException | RuntimeException ignored) { }
+            new BackupRepository(app).restore(json,
+                    err -> say(err == 0 ? R.string.backup_restored : err));
+        });
+    }
+
+    private void say(int res) {
+        if (binding != null) Snackbar.make(binding.getRoot(), res, Snackbar.LENGTH_LONG).show();
     }
 
     // ------------------------------------------------------------------ Xóa dữ liệu: 2 bước

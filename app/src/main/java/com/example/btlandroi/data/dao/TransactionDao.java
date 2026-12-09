@@ -44,6 +44,10 @@ public interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id = :id")
     TransactionEntity getByIdSync(long id);
 
+    /** Xóa cả hai nửa của một cặp chuyển khoản; transferId <= 0 thì không xóa gì. */
+    @Query("DELETE FROM transactions WHERE transferId = :transferId AND :transferId > 0")
+    int deleteTransferPair(long transferId);
+
     /** Giao dịch trong khoảng đóng [from, to], mới nhất trước (hợp đồng A.4). */
     @Query(DETAIL_SELECT +
             "WHERE t.date BETWEEN :from AND :to " +
@@ -57,6 +61,9 @@ public interface TransactionDao {
 
     @Query("SELECT COUNT(*) FROM transactions")
     int countSync();
+
+    @Query("SELECT * FROM transactions ORDER BY id")
+    List<TransactionEntity> allSync();
 
     // ------------------------------------------------------------------ Dữ liệu cho form (T1.9)
     // Đọc bảng của TV2 ngay trong DAO của TV1 (được phép theo quy ước "DAO đọc bảng người khác"),

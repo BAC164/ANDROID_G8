@@ -47,11 +47,12 @@ Tài nguyên: mỗi người một file `strings_*.xml` và một nav graph con 
 
 | Nhóm | Nội dung |
 |---|---|
-| Giao dịch | Danh sách theo ngày, thêm/sửa/xóa, hoàn tác khi xóa; chuyển khoản (2 giao dịch ghép đôi) bị khóa sửa/xóa trực tiếp |
+| Giao dịch | Danh sách theo ngày, thêm/sửa/xóa, hoàn tác khi xóa; chuyển khoản (2 giao dịch ghép đôi bằng `transferId`) chỉ xóa được cả cặp; cảnh báo khi khoản chi làm ví âm |
 | Danh mục, Ví | CRUD, số dư tính động, chuyển tiền giữa ví (một transaction CSDL) |
 | Ngân sách | Hạn mức theo danh mục và tháng; `BudgetChecker` cảnh báo mức 80% và 100% |
 | Thông báo | `NotificationHelper` (2 kênh, quyền POST_NOTIFICATIONS), nhắc nhở hằng ngày bằng WorkManager (lệch vài phút là bình thường) |
 | Cài đặt | Chế độ tối, hiện ký hiệu tiền, xóa toàn bộ dữ liệu (2 bước), màn Nhắc nhở |
+| Sao lưu | Xuất/nhập toàn bộ dữ liệu ra file JSON (`BackupRepository`), khôi phục trong một transaction nên file hỏng không làm mất dữ liệu cũ |
 
 ## 3. Quy ước chung (hợp đồng A.1 – A.4)
 

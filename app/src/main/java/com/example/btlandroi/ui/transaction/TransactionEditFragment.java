@@ -148,6 +148,18 @@ public class TransactionEditFragment extends Fragment {
         // --- Lưu
         binding.btnSave.setOnClickListener(v -> vm.save(
                 text(binding.etAmount.getText()), text(binding.etNote.getText())));
+        vm.getNegativeWarning().observe(getViewLifecycleOwner(), projected -> {
+            if (projected == null) return;
+            vm.consumeNegativeWarning();
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.transaction_negative_title)
+                    .setMessage(getString(R.string.transaction_negative_message,
+                            com.example.btlandroi.util.CurrencyFormatter.format(-projected)))
+                    .setPositiveButton(R.string.transaction_negative_confirm, (dlg, w) -> vm.save(
+                            text(binding.etAmount.getText()), text(binding.etNote.getText()), true))
+                    .setNegativeButton(R.string.common_cancel, null)
+                    .show();
+        });
         vm.getErrors().observe(getViewLifecycleOwner(), this::renderErrors);
         vm.getStatus().observe(getViewLifecycleOwner(), this::renderStatus);
     }

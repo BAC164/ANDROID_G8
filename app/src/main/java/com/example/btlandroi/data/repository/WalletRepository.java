@@ -78,6 +78,39 @@ public class WalletRepository {
         });
     }
 
+    /** Đếm giao dịch của ví ở luồng nền, trả kết quả về luồng chính. */
+    public void countTransactions(long walletId, @NonNull java.util.function.IntConsumer cb) {
+        AppExecutors.diskIO().execute(() -> {
+            int n = dao.countTransactions(walletId);
+            AppExecutors.mainThread().execute(() -> cb.accept(n));
+        });
+    }
+
+    /** Xóa ví; còn giao dịch thì chuyển sang ví moveToId (> 0, khác chính nó) rồi mới xóa. */
+    public void delete(@NonNull Wallet w, long moveToId, @NonNull Callback cb) {
+        AppExecutors.diskIO().execute(() -> {
+            int err = deleteSync(w, moveToId);
+            AppExecutors.mainThread().execute(() -> cb.onResult(err));
+        });
+    }
+
+    public int deleteSync(Wallet w, long moveToId) {
+        int[] err = {0};
+        db.runInTransaction(() -> {
+            if (dao.count() <= 1) { err[0] = R.string.wallet_error_last; return; }
+            if (dao.countTransactions(w.id) > 0) {
+                Wallet dest = moveToId > 0 && moveToId != w.id ? dao.getByIdSync(moveToId) : null;
+                if (dest == null) { err[0] = R.string.wallet_error_in_use; return; }
+                dao.moveTransactions(w.id, dest.id);
+                // Số dư ban đầu của ví bị xóa gộp vào ví nhận, để tổng tài sản không bị lệch.
+                dest.initialBalance += w.initialBalance;
+                dao.update(dest);
+            }
+            dao.delete(w);
+        });
+        return err[0];
+    }
+
     public int deleteSync(Wallet w) {
         int[] err = {0};
         db.runInTransaction(() -> {
@@ -126,9 +159,13 @@ public class WalletRepository {
 
             long categoryId = ensureTransferCategory();
             TransactionEntity out = tx(categoryId, fromId, Constants.TYPE_EXPENSE, amount, date, noteOut);
-            db.transactionDao().insert(out);
+            long outId = db.transactionDao().insert(out);
+            out.id = outId;
+            out.transferId = outId;       // mã nhóm = id của nửa chi
+            db.transactionDao().update(out);
             if (faultAfterFirstInsert != null) faultAfterFirstInsert.run();
             TransactionEntity in = tx(categoryId, toId, Constants.TYPE_INCOME, amount, date, noteIn);
+            in.transferId = outId;
             db.transactionDao().insert(in);
         });
         return err[0];

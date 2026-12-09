@@ -102,4 +102,17 @@
     <string name="wallet_error_in_use">Ví còn giao dịch nên không thể xóa</string>
     <string name="wallet_error_last">Cần giữ lại ít nhất một ví</string>
     <string name="category_icon">Biểu tượng</string>
+    <string name="wallet_delete_move_message">Ví có %1$d giao dịch. Chọn ví sẽ nhận các giao dịch này:</string>
+    <string name="settings_backup">Sao lưu dữ liệu</string>
+    <string name="settings_backup_desc">Lưu toàn bộ dữ liệu ra một file JSON</string>
+    <string name="settings_restore">Khôi phục dữ liệu</string>
+    <string name="settings_restore_desc">Thay dữ liệu hiện tại bằng file sao lưu</string>
+    <string name="backup_done">Đã lưu file sao lưu</string>
+    <string name="backup_failed">Không ghi được file sao lưu</string>
+    <string name="backup_restore_title">Khôi phục từ file?</string>
+    <string name="backup_restore_message">Toàn bộ dữ liệu hiện tại sẽ bị thay bằng nội dung file. Nên sao lưu trước nếu cần giữ.</string>
+    <string name="backup_restore_confirm">Khôi phục</string>
+    <string name="backup_restored">Đã khôi phục dữ liệu</string>
+    <string name="backup_error_invalid">File không đúng định dạng sao lưu của ứng dụng</string>
+    <string name="backup_error_newer">File sao lưu từ phiên bản mới hơn, ứng dụng chưa đọc được</string>
 </resources>

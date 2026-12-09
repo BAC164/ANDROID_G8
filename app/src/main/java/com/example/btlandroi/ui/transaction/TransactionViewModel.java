@@ -74,6 +74,11 @@ public class TransactionViewModel extends AndroidViewModel {
     }
 
     /** Snackbar đã đóng mà không bấm hoàn tác: bỏ bản sao. */
+    /** Xóa cả cặp chuyển khoản; callback chạy ở luồng nền. */
+    public void deleteTransfer(long transferId, java.util.function.Consumer<Integer> done) {
+        repo.deleteTransfer(transferId, done);
+    }
+
     public void forgetDeleted() {
         lastDeleted = null;
     }

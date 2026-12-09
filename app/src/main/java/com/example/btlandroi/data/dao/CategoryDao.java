@@ -35,6 +35,9 @@ public interface CategoryDao {
     @Query("SELECT * FROM categories WHERE type = :type AND isSystem = 0 ORDER BY id")
     List<Category> getByTypeSync(int type);
 
+    @Query("SELECT * FROM categories ORDER BY id")
+    List<Category> allSync();
+
     @Query("SELECT * FROM categories WHERE id = :id")
     Category getByIdSync(long id);
 

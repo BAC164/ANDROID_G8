@@ -39,6 +39,14 @@ public class WalletViewModel extends AndroidViewModel {
 
     public void delete(@NonNull Wallet w, @NonNull WalletRepository.Callback cb) { repo.delete(w, cb); }
 
+    public void countTransactions(long walletId, @NonNull java.util.function.IntConsumer cb) {
+        repo.countTransactions(walletId, cb);
+    }
+
+    public void delete(@NonNull Wallet w, long moveToId, @NonNull WalletRepository.Callback cb) {
+        repo.delete(w, moveToId, cb);
+    }
+
     public void transfer(long fromId, long toId, long amount, long date, String noteOut, String noteIn,
                          @NonNull WalletRepository.Callback cb) {
         repo.transfer(fromId, toId, amount, date, noteOut, noteIn, cb);

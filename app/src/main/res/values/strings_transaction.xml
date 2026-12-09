@@ -58,4 +58,9 @@
     <string name="transaction_cd_income">Thu %1$s, %2$s, %3$s</string>
     <string name="transaction_cd_expense">Chi %1$s, %2$s, %3$s</string>
     <string name="transaction_transfer_locked">Giao dịch chuyển khoản không sửa hoặc xóa trực tiếp được.</string>
+    <string name="transaction_transfer_delete_title">Xóa chuyển khoản?</string>
+    <string name="transaction_transfer_delete_message">Đây là khoản chuyển giữa hai ví. Xóa sẽ xóa cả hai giao dịch (chi ở ví nguồn và thu ở ví đích) và hoàn lại số dư hai ví.</string>
+    <string name="transaction_negative_title">Số dư ví không đủ</string>
+    <string name="transaction_negative_message">Lưu khoản chi này sẽ làm số dư ví âm %1$s. Bạn vẫn muốn lưu?</string>
+    <string name="transaction_negative_confirm">Vẫn lưu</string>
 </resources>

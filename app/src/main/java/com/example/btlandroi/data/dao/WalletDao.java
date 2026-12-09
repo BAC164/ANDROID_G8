@@ -46,8 +46,15 @@ public interface WalletDao {
     @Query("SELECT * FROM wallets ORDER BY id")
     List<Wallet> getAllSync();
 
+    @Query("SELECT * FROM wallets WHERE id = :id")
+    Wallet getByIdSync(long id);
+
     @Query("SELECT COUNT(*) FROM wallets")
     int count();
+
+    /** Chuyển toàn bộ giao dịch của ví này sang ví khác (trước khi xóa). */
+    @Query("UPDATE transactions SET walletId = :toId WHERE walletId = :fromId")
+    int moveTransactions(long fromId, long toId);
 
     @Query("SELECT COUNT(*) FROM transactions WHERE walletId = :walletId")
     int countTransactions(long walletId);

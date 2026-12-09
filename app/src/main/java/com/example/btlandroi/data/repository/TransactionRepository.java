@@ -28,13 +28,44 @@ public class TransactionRepository {
 
     private final TransactionDao dao;
 
+    @Nullable private final AppDatabase db;
+
     public TransactionRepository(Application app) {
-        this(AppDatabase.getInstance(app).transactionDao());
+        this.db = AppDatabase.getInstance(app);
+        this.dao = db.transactionDao();
     }
 
     /** Dùng trong test: truyền DAO của CSDL in-memory. */
     public TransactionRepository(TransactionDao dao) {
+        this.db = null;
         this.dao = dao;
+    }
+
+    /** Xóa cả cặp chuyển khoản (luồng nền); callback nhận số dòng đã xóa (2 nếu đủ cặp). */
+    public void deleteTransfer(long transferId, Consumer<Integer> callback) {
+        AppExecutors.diskIO().execute(() -> callback.accept(dao.deleteTransferPair(transferId)));
+    }
+
+    /**
+     * Luồng nền: nếu lưu khoản chi này làm số dư ví âm thì trả số dư dự kiến (âm), ngược lại null.
+     * Cần AppDatabase nên chỉ có khi tạo repository bằng Application.
+     */
+    public void projectedBalanceIfNegative(TransactionEntity t, long editingId,
+                                           Consumer<Long> callback) {
+        AppExecutors.diskIO().execute(() -> {
+            Long result = null;
+            if (db != null) {
+                com.example.btlandroi.data.model.WalletWithBalance w =
+                        db.walletDao().getWithBalanceSync(t.walletId);
+                TransactionEntity old = editingId > 0 ? dao.getByIdSync(editingId) : null;
+                if (w != null && com.example.btlandroi.ui.transaction.BalanceRules.goesNegative(
+                        w.balance, old, t.walletId, t.type, t.amount)) {
+                    result = com.example.btlandroi.ui.transaction.BalanceRules.projected(
+                            w.balance, old, t.walletId, t.type, t.amount);
+                }
+            }
+            callback.accept(result);
+        });
     }
 
     // ------------------------------------------------------------------ Đọc

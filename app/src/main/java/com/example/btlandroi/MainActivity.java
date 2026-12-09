@@ -15,6 +15,7 @@ import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.btlandroi.databinding.ActivityMainBinding;
+import com.google.android.material.navigation.NavigationBarView;
 import com.example.btlandroi.ui.TabNavigator;
 
 import java.util.Arrays;
@@ -38,6 +39,8 @@ public class MainActivity extends AppCompatActivity {
             R.id.budgetFragment, R.id.settingsFragment));
 
     private ActivityMainBinding binding;
+    private NavigationBarView nav;
+    private boolean rail;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -45,30 +48,33 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        nav = binding.getRoot().findViewById(R.id.bottomNav);   // BottomNavigationView hoặc NavigationRailView
+        rail = getResources().getBoolean(R.bool.nav_rail);
         applyWindowInsets();
 
         NavHostFragment host = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.navHost);
         if (host == null) throw new IllegalStateException("Thiếu NavHostFragment trong activity_main.xml");
-        NavController nav = host.getNavController();
-        binding.bottomNav.setOnItemSelectedListener(item -> TabNavigator.navigate(nav, item.getItemId()));
+        NavController nc = host.getNavController();
+        nav.setOnItemSelectedListener(item -> TabNavigator.navigate(nc, item.getItemId()));
         // Bấm lại tab đang mở (ví dụ đang ở Tìm kiếm, bấm "Tổng quan"): quay về màn chính của tab.
-        binding.bottomNav.setOnItemReselectedListener(item -> TabNavigator.navigate(nav, item.getItemId()));
-        nav.addOnDestinationChangedListener((controller, destination, args) -> onDestination(destination));
+        nav.setOnItemReselectedListener(item -> TabNavigator.navigate(nc, item.getItemId()));
+        nc.addOnDestinationChangedListener((controller, destination, args) -> onDestination(destination));
+        com.example.btlandroi.ui.common.Onboarding.showIfFirstRun(this);
     }
 
     private void onDestination(NavDestination d) {
         // Tô sáng tab chứa màn hiện tại (màn con như Tìm kiếm giữ nguyên tab đang sáng).
         for (NavDestination x = d; x != null; x = x.getParent()) {
-            MenuItem item = binding.bottomNav.getMenu().findItem(x.getId());
+            MenuItem item = nav.getMenu().findItem(x.getId());
             if (item != null) {
                 if (!item.isChecked()) item.setChecked(true);
                 break;
             }
         }
         boolean show = TOP_LEVEL.contains(d.getId());
-        if ((binding.bottomNav.getVisibility() == View.VISIBLE) != show) {
-            binding.bottomNav.setVisibility(show ? View.VISIBLE : View.GONE);
+        if ((nav.getVisibility() == View.VISIBLE) != show) {
+            nav.setVisibility(show ? View.VISIBLE : View.GONE);
             ViewCompat.requestApplyInsets(binding.getRoot());   // tính lại lề dưới
         }
     }
@@ -82,8 +88,8 @@ public class MainActivity extends AppCompatActivity {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            boolean tabsVisible = binding.bottomNav.getVisibility() == View.VISIBLE;
-            int bottom = tabsVisible ? 0 : Math.max(bars.bottom, ime.bottom);
+            boolean tabsVisible = nav.getVisibility() == View.VISIBLE;
+            int bottom = (tabsVisible && !rail) ? 0 : Math.max(bars.bottom, ime.bottom);
             v.setPadding(bars.left, bars.top, bars.right, bottom);
             return insets;
         });

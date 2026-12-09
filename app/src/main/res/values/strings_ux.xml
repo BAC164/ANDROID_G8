@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_dynamic">Màu theo hình nền (Material You)</string>
+    <string name="settings_dynamic_desc">Chỉ có trên Android 12 trở lên</string>
+    <string name="settings_dynamic_restart">Đóng và mở lại app để áp dụng màu mới</string>
+    <string name="onboard_next">Tiếp</string>
+    <string name="onboard_skip">Bỏ qua</string>
+    <string name="onboard_done">Bắt đầu</string>
+    <string name="onboard_1_title">Ghi chép thu chi</string>
+    <string name="onboard_1_body">Bấm + ở màn Giao dịch để ghi một khoản thu hoặc chi. Số dư các ví tự cập nhật.</string>
+    <string name="onboard_2_title">Đặt ngân sách</string>
+    <string name="onboard_2_body">Đặt hạn mức theo danh mục ở tab Ngân sách, app sẽ báo khi bạn sắp chi vượt.</string>
+    <string name="onboard_3_title">Tự động hóa</string>
+    <string name="onboard_3_body">Trong Cài đặt có giao dịch định kỳ, mục tiêu tiết kiệm, nhắc nhở hằng ngày và sao lưu dữ liệu.</string>
+</resources>

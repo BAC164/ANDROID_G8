@@ -46,6 +46,14 @@ public class SettingsFragment extends Fragment {
         binding.swDark.setOnCheckedChangeListener((b, checked) -> AppSettings.setNightMode(requireContext(),
                 checked ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO));
         binding.swSymbol.setChecked(AppSettings.isShowCurrencySymbol(requireContext()));
+        boolean dynOk = com.google.android.material.color.DynamicColors.isDynamicColorAvailable();
+        binding.swDynamic.setEnabled(dynOk);
+        binding.swDynamic.setChecked(dynOk && AppSettings.isDynamicColor(requireContext()));
+        binding.swDynamic.setOnCheckedChangeListener((b, checked) -> {
+            AppSettings.setDynamicColor(requireContext(), checked);
+            android.widget.Toast.makeText(requireContext(), R.string.settings_dynamic_restart,
+                    android.widget.Toast.LENGTH_LONG).show();
+        });
         binding.swSymbol.setOnCheckedChangeListener((b, checked) ->
                 AppSettings.setShowCurrencySymbol(requireContext(), checked));
 

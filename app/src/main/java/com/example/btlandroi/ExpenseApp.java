@@ -13,6 +13,9 @@ public class ExpenseApp extends Application {
     public void onCreate() {
         super.onCreate();
         com.example.btlandroi.util.AppSettings.applyAtStartup(this);
+        if (com.example.btlandroi.util.AppSettings.isDynamicColor(this)) {
+            com.google.android.material.color.DynamicColors.applyToActivitiesIfAvailable(this);
+        }
         // TV4: kênh thông báo, cảnh báo ngân sách và nhắc nhở hằng ngày.
         com.example.btlandroi.notification.NotificationHelper.createChannels(this);
         com.example.btlandroi.notification.BudgetChecker.setNotifier(

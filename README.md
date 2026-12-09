@@ -55,6 +55,7 @@ Tài nguyên: mỗi người một file `strings_*.xml` và một nav graph con 
 | Định kỳ | Giao dịch lặp (ngày/tuần/tháng): `RecurringProcessor` tạo giao dịch thật, bù các lần bỏ lỡ, chạy khi mở app và mỗi 6 giờ qua WorkManager |
 | Mục tiêu | Mục tiêu tiết kiệm có nạp/rút và phần trăm đạt được |
 | Lọc | Màn Giao dịch có ô tìm không dấu (ghi chú, danh mục, ví, số tiền) và lọc theo loại/danh mục/ví; ví và danh mục dùng nhiều nhất được xếp lên đầu khi thêm giao dịch |
+| Giao diện | Màu theo hình nền (Material You, tùy chọn), thanh điều hướng dọc trên máy tính bảng (sw600dp), hiệu ứng xuất hiện danh sách, biểu tượng trạng thái trống, hướng dẫn 3 bước lần đầu mở app |
 | Sao lưu | Xuất/nhập toàn bộ dữ liệu ra file JSON (`BackupRepository`), khôi phục trong một transaction nên file hỏng không làm mất dữ liệu cũ |
 
 ## 3. Quy ước chung (hợp đồng A.1 – A.4)

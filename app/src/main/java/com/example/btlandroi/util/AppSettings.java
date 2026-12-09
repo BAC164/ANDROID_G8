@@ -14,6 +14,8 @@ public final class AppSettings {
 
     private static final String PREFS = "settings";
     private static final String KEY_NIGHT_MODE = "night_mode";
+    private static final String KEY_DYNAMIC = "dynamic_color";
+    private static final String KEY_ONBOARDED = "onboarded";
     private static final String KEY_SHOW_SYMBOL = "show_currency_symbol";
     private static final String KEY_REMINDER_ON = "reminder_enabled";
     private static final String KEY_REMINDER_HOUR = "reminder_hour";
@@ -29,6 +31,23 @@ public final class AppSettings {
     public static void applyAtStartup(@NonNull Context ctx) {
         AppCompatDelegate.setDefaultNightMode(getNightMode(ctx));
         CurrencyFormatter.setShowSymbol(isShowCurrencySymbol(ctx));
+    }
+
+    /** Material You: lấy màu theo hình nền (Android 12+). Mặc định tắt để giữ màu thương hiệu. */
+    public static boolean isDynamicColor(@NonNull Context ctx) {
+        return prefs(ctx).getBoolean(KEY_DYNAMIC, false);
+    }
+
+    public static void setDynamicColor(@NonNull Context ctx, boolean on) {
+        prefs(ctx).edit().putBoolean(KEY_DYNAMIC, on).apply();
+    }
+
+    public static boolean isOnboarded(@NonNull Context ctx) {
+        return prefs(ctx).getBoolean(KEY_ONBOARDED, false);
+    }
+
+    public static void setOnboarded(@NonNull Context ctx) {
+        prefs(ctx).edit().putBoolean(KEY_ONBOARDED, true).apply();
     }
 
     /** MODE_NIGHT_FOLLOW_SYSTEM nếu người dùng chưa chọn. */

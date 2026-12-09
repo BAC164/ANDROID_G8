@@ -7,7 +7,9 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
 
+import com.example.btlandroi.data.entity.Category;
 import com.example.btlandroi.data.entity.TransactionEntity;
+import com.example.btlandroi.data.entity.Wallet;
 import com.example.btlandroi.data.model.TransactionDetail;
 
 import java.util.List;
@@ -55,4 +57,16 @@ public interface TransactionDao {
 
     @Query("SELECT COUNT(*) FROM transactions")
     int countSync();
+
+    // ------------------------------------------------------------------ Dữ liệu cho form (T1.9)
+    // Đọc bảng của TV2 ngay trong DAO của TV1 (được phép theo quy ước "DAO đọc bảng người khác"),
+    // để form không phải chờ cổng G3. Khi TV2 bàn giao CategoryRepository.getByType() và
+    // WalletRepository.getAll(), có thể chuyển sang dùng hàm của TV2.
+
+    /** Danh mục người dùng được chọn khi nhập giao dịch: đúng loại, KHÔNG gồm danh mục hệ thống. */
+    @Query("SELECT * FROM categories WHERE type = :type AND isSystem = 0 ORDER BY id")
+    LiveData<List<Category>> pickableCategories(int type);
+
+    @Query("SELECT * FROM wallets ORDER BY id")
+    LiveData<List<Wallet>> pickableWallets();
 }

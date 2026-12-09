@@ -1,4 +1,4 @@
 // File build gốc. Chủ sở hữu: TV1. Thư viện của từng module khai báo trong app/build.gradle.
 plugins {
-    id 'com.android.application' version '9.5.3' apply false
+    id 'com.android.application' version '9.4.0' apply false
 }

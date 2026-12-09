@@ -1,6 +1,7 @@
 package com.example.btlandroi;
 
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
@@ -12,9 +13,9 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
-import androidx.navigation.ui.NavigationUI;
 
 import com.example.btlandroi.databinding.ActivityMainBinding;
+import com.example.btlandroi.ui.TabNavigator;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -23,8 +24,10 @@ import java.util.Set;
 /**
  * Activity duy nhất của app (T1.3). Chủ sở hữu: TV1.
  *
- * Một Activity + nhiều Fragment: NavHostFragment hiển thị các màn hình theo nav_main.xml,
- * BottomNavigationView tự điều hướng nhờ id mục menu TRÙNG id destination.
+ * Một Activity + nhiều Fragment: NavHostFragment hiển thị các màn hình theo nav_main.xml.
+ * id mục menu TRÙNG id destination; bấm tab đi qua TabNavigator (không dùng
+ * NavigationUI.setupWithNavController, vì nó không tới được destination nằm trong graph con
+ * của thành viên khác: xem giải thích trong TabNavigator).
  * Các màn hình con (Tìm kiếm, Form giao dịch...) ẩn thanh tab cho rộng chỗ.
  */
 public class MainActivity extends AppCompatActivity {
@@ -48,11 +51,21 @@ public class MainActivity extends AppCompatActivity {
                 .findFragmentById(R.id.navHost);
         if (host == null) throw new IllegalStateException("Thiếu NavHostFragment trong activity_main.xml");
         NavController nav = host.getNavController();
-        NavigationUI.setupWithNavController(binding.bottomNav, nav);
+        binding.bottomNav.setOnItemSelectedListener(item -> TabNavigator.navigate(nav, item.getItemId()));
+        // Bấm lại tab đang mở (ví dụ đang ở Tìm kiếm, bấm "Tổng quan"): quay về màn chính của tab.
+        binding.bottomNav.setOnItemReselectedListener(item -> TabNavigator.navigate(nav, item.getItemId()));
         nav.addOnDestinationChangedListener((controller, destination, args) -> onDestination(destination));
     }
 
     private void onDestination(NavDestination d) {
+        // Tô sáng tab chứa màn hiện tại (màn con như Tìm kiếm giữ nguyên tab đang sáng).
+        for (NavDestination x = d; x != null; x = x.getParent()) {
+            MenuItem item = binding.bottomNav.getMenu().findItem(x.getId());
+            if (item != null) {
+                if (!item.isChecked()) item.setChecked(true);
+                break;
+            }
+        }
         boolean show = TOP_LEVEL.contains(d.getId());
         if ((binding.bottomNav.getVisibility() == View.VISIBLE) != show) {
             binding.bottomNav.setVisibility(show ? View.VISIBLE : View.GONE);

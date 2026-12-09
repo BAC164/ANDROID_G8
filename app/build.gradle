@@ -85,4 +85,5 @@ dependencies {
     androidTestImplementation 'androidx.test:runner:1.7.0'
     androidTestImplementation 'androidx.arch.core:core-testing:2.2.0'
     androidTestImplementation "androidx.room:room-testing:$room_version"
+    androidTestImplementation "androidx.navigation:navigation-testing:$nav_version"
 }

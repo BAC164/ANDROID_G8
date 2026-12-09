@@ -6,6 +6,7 @@
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_main"
     app:startDestination="@id/nav_stats_graph">
 
@@ -13,4 +14,24 @@
     <include app:graph="@navigation/nav_transaction" />      <!-- TV1 -->
     <include app:graph="@navigation/nav_budget" />           <!-- TV4 -->
     <include app:graph="@navigation/nav_category_wallet" />  <!-- TV2 -->
+
+    <!--
+        Form thêm/sửa giao dịch (TV1) đặt TRỰC TIẾP trong graph gốc: NavController không tìm thấy
+        destination nằm trong graph con của người khác, nhưng luôn tìm thấy con trực tiếp của graph gốc.
+        Mở bằng TransactionEditFragment.open(navController, id), id = 0 là thêm mới.
+    -->
+    <fragment
+        android:id="@+id/transactionEditFragment"
+        android:name="com.example.btlandroi.ui.transaction.TransactionEditFragment"
+        android:label="@string/transaction_title_edit"
+        tools:layout="@layout/fragment_transaction_edit">
+        <argument
+            android:name="arg_transaction_id"
+            android:defaultValue="0L"
+            app:argType="long" />
+    </fragment>
+
+    <action
+        android:id="@+id/action_global_transactionEdit"
+        app:destination="@id/transactionEditFragment" />
 </navigation>

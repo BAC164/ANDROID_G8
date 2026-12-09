@@ -3,6 +3,42 @@
 <resources>
     <string name="transaction_title_list">Giao dịch</string>
     <string name="transaction_empty">Chưa có giao dịch nào</string>
+    <string name="transaction_empty_period">Kỳ này chưa có giao dịch.\nBấm \"Thêm\" để ghi khoản thu/chi đầu tiên.</string>
+    <string name="transaction_count">%1$d giao dịch</string>
+    <string name="transaction_add">Thêm</string>
+
+    <!-- Xóa và hoàn tác (T1.10) -->
+    <string name="transaction_deleted">Đã xóa giao dịch</string>
+    <string name="transaction_undo">Hoàn tác</string>
+
+    <!-- Form thêm/sửa (T1.9) -->
+    <string name="transaction_title_add">Thêm giao dịch</string>
+    <string name="transaction_title_edit">Sửa giao dịch</string>
+    <string name="transaction_close">Đóng</string>
+    <string name="transaction_type_expense">Chi</string>
+    <string name="transaction_type_income">Thu</string>
+    <string name="transaction_amount">Số tiền</string>
+    <string name="transaction_category">Danh mục</string>
+    <string name="transaction_wallet">Ví</string>
+    <string name="transaction_datetime">Ngày giờ</string>
+    <string name="transaction_note">Ghi chú (không bắt buộc)</string>
+    <string name="transaction_save">Lưu</string>
+    <string name="transaction_saving">Đang lưu…</string>
+    <string name="transaction_saved">Đã lưu giao dịch</string>
+    <string name="transaction_not_found">Giao dịch không còn tồn tại</string>
+    <string name="transaction_pick_date">Chọn ngày</string>
+    <string name="transaction_pick_time">Chọn giờ</string>
+    <string name="transaction_no_category">Chưa có danh mục nào cho loại này</string>
+    <string name="transaction_no_wallet">Chưa có ví nào</string>
+
+    <!-- Lỗi nhập liệu -->
+    <string name="transaction_error_amount_required">Nhập số tiền</string>
+    <string name="transaction_error_amount_positive">Số tiền phải lớn hơn 0</string>
+    <string name="transaction_error_amount_too_large">Số tiền quá lớn (tối đa 15 chữ số)</string>
+    <string name="transaction_error_category_required">Chọn danh mục</string>
+    <string name="transaction_error_wallet_required">Chọn ví</string>
+    <string name="transaction_error_date_required">Chọn ngày giao dịch</string>
+    <string name="transaction_error_note_too_long">Ghi chú tối đa 200 ký tự</string>
 
     <!-- Tiêu đề ngày trong danh sách -->
     <string name="transaction_today">Hôm nay, %1$s</string>

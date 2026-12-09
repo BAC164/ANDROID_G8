@@ -51,4 +51,8 @@ public interface WalletDao {
 
     @Query("SELECT COUNT(*) FROM transactions WHERE walletId = :walletId")
     int countTransactions(long walletId);
+
+    /** id danh mục hệ thống "Chuyển khoản" (dùng cho chuyển tiền giữa ví), 0 nếu chưa có. */
+    @Query("SELECT COALESCE((SELECT id FROM categories WHERE isSystem = 1 LIMIT 1), 0)")
+    long systemCategoryId();
 }

@@ -8,6 +8,49 @@
     <string name="settings_categories_desc">Thêm, sửa, xóa danh mục thu và chi</string>
     <string name="settings_wallets">Ví</string>
     <string name="settings_wallets_desc">Quản lý ví và số dư</string>
+    <string name="settings_transfer">Chuyển tiền giữa ví</string>
+    <string name="settings_transfer_desc">Chuyển tiền từ ví này sang ví khác</string>
+    <string name="settings_section_display">Hiển thị</string>
+    <string name="settings_dark_mode">Chế độ tối</string>
+    <string name="settings_dark_mode_desc">Giao diện nền tối, dịu mắt khi dùng ban đêm</string>
+    <string name="settings_currency_symbol">Hiện ký hiệu ₫</string>
+    <string name="settings_currency_symbol_desc">Ví dụ 1.250.000 ₫ hoặc 1.250.000</string>
+    <string name="settings_section_other">Khác</string>
+    <string name="settings_about">Giới thiệu</string>
+    <string name="settings_about_desc">Thông tin ứng dụng và nhóm thực hiện</string>
+    <string name="settings_reset">Xóa toàn bộ dữ liệu</string>
+    <string name="settings_reset_desc">Xóa mọi giao dịch, ngân sách và đặt lại danh mục, ví</string>
+
+    <!-- Giới thiệu -->
+    <string name="about_title">Quản lý chi tiêu</string>
+    <string name="about_message">Phiên bản %1$s\n\nỨng dụng ghi chép thu chi cá nhân, theo dõi ngân sách và thống kê. Dữ liệu lưu hoàn toàn trên máy của bạn.\n\nĐồ án môn Phát triển ứng dụng trên thiết bị di động – Nhóm G8.</string>
+
+    <!-- Xóa dữ liệu (xác nhận 2 bước) -->
+    <string name="reset_step1_title">Xóa toàn bộ dữ liệu?</string>
+    <string name="reset_step1_message">Tất cả giao dịch, ngân sách, danh mục và ví bạn đã tạo sẽ bị xóa. Hành động này không thể hoàn tác.</string>
+    <string name="reset_step1_continue">Tiếp tục</string>
+    <string name="reset_step2_title">Xác nhận lần cuối</string>
+    <string name="reset_step2_message">Bạn chắc chắn muốn xóa sạch dữ liệu? Sau khi xóa, app trở về trạng thái mới cài đặt.</string>
+    <string name="reset_step2_confirm">Xóa sạch</string>
+    <string name="reset_done">Đã xóa toàn bộ dữ liệu</string>
+
+    <!-- Chuyển tiền -->
+    <string name="transfer_title">Chuyển tiền giữa ví</string>
+    <string name="transfer_from">Từ ví</string>
+    <string name="transfer_to">Đến ví</string>
+    <string name="transfer_amount">Số tiền</string>
+    <string name="transfer_available">Số dư khả dụng: %1$s</string>
+    <string name="transfer_submit">Chuyển tiền</string>
+    <string name="transfer_note_out">Chuyển đến %1$s</string>
+    <string name="transfer_note_in">Nhận từ %1$s</string>
+    <string name="transfer_done">Đã chuyển %1$s từ %2$s sang %3$s</string>
+    <string name="transfer_need_two_wallets">Cần có ít nhất hai ví để chuyển tiền. Hãy thêm ví trước.</string>
+    <string name="transfer_error_pick_from">Chọn ví nguồn</string>
+    <string name="transfer_error_pick_to">Chọn ví đích</string>
+    <string name="transfer_error_same">Ví nguồn và ví đích phải khác nhau</string>
+    <string name="transfer_error_amount">Số tiền phải lớn hơn 0</string>
+    <string name="transfer_error_insufficient">Số tiền vượt quá số dư ví nguồn</string>
+    <string name="transfer_error_failed">Chuyển tiền thất bại, dữ liệu không bị thay đổi</string>
 
     <!-- Dùng chung -->
     <string name="common_back">Quay lại</string>

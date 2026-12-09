@@ -15,10 +15,15 @@ public final class CurrencyFormatter {
 
     private CurrencyFormatter() { }
 
+    /** Kiểu hiển thị tiền (T2.10): có hoặc không có ký hiệu ₫. Mặc định có. */
+    private static volatile boolean showSymbol = true;
+
+    public static void setShowSymbol(boolean show) { showSymbol = show; }
+
     public static String format(long amount) {
         DecimalFormatSymbols sym = new DecimalFormatSymbols(Locale.ROOT);
         sym.setGroupingSeparator('.');
         DecimalFormat df = new DecimalFormat("#,##0", sym);
-        return df.format(amount) + " ₫";
+        return showSymbol ? df.format(amount) + " ₫" : df.format(amount);
     }
 }

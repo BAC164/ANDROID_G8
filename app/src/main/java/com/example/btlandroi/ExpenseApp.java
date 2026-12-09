@@ -12,6 +12,7 @@ public class ExpenseApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        com.example.btlandroi.util.AppSettings.applyAtStartup(this);
         if (BuildConfig.DEBUG) enableStrictMode();
     }
 

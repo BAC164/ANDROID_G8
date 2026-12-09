@@ -29,6 +29,13 @@ public final class CategoryIcons {
             {"ic_cat_coffee", "☕"}, {"ic_cat_transfer", "🔁"}, {"ic_cat_other", "📌"},
     };
 
+    /** Icon ví theo loại (Constants.WALLET_*), dùng khóa riêng để hiển thị qua {@link #glyph}. */
+    public static final String[][] WALLET = {
+            {"wallet_0", "💵"}, {"wallet_1", "🏦"}, {"wallet_2", "📱"},
+    };
+
+    public static String walletKey(int type) { return "wallet_" + type; }
+
     private CategoryIcons() { }
 
     /** Biểu tượng cho khóa, hoặc null nếu không có. */
@@ -36,6 +43,7 @@ public final class CategoryIcons {
     public static String emojiFor(@Nullable String key) {
         if (key == null) return null;
         for (String[] p : ALL) if (p[0].equals(key)) return p[1];
+        for (String[] p : WALLET) if (p[0].equals(key)) return p[1];
         return null;
     }
 
@@ -73,6 +81,16 @@ public final class CategoryIcons {
                 bind(row, p[0], onPick);
             });
             row.addView(v);
+            if (sel) {
+                // Cuộn tới icon đang chọn để người dùng thấy ngay mục hiện tại.
+                final int left = row.getChildCount() == 0 ? 0 : (row.getChildCount() - 1) * size;
+                row.post(() -> {
+                    if (row.getParent() instanceof android.widget.HorizontalScrollView) {
+                        ((android.widget.HorizontalScrollView) row.getParent())
+                                .scrollTo(Math.max(0, left - size), 0);
+                    }
+                });
+            }
         }
     }
 }

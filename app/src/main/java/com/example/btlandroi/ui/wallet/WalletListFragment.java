@@ -19,6 +19,7 @@ import com.example.btlandroi.data.entity.Wallet;
 import com.example.btlandroi.data.model.WalletWithBalance;
 import com.example.btlandroi.databinding.DialogWalletEditBinding;
 import com.example.btlandroi.databinding.FragmentWalletListBinding;
+import com.example.btlandroi.ui.common.CategoryIcons;
 import com.example.btlandroi.ui.common.ColorPalette;
 import com.example.btlandroi.ui.common.EntityRowAdapter;
 import com.example.btlandroi.ui.common.NameRules;
@@ -69,7 +70,7 @@ public class WalletListFragment extends Fragment {
             for (WalletWithBalance w : current) {
                 rows.add(new EntityRowAdapter.Row(w.wallet.id, w.wallet.name,
                         getString(typeLabel(w.wallet.type)), CurrencyFormatter.format(w.balance),
-                        w.wallet.colorCode));
+                        w.wallet.colorCode, CategoryIcons.walletKey(w.wallet.type)));
             }
             adapter.submitList(rows);
             binding.tvEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);

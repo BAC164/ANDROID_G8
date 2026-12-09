@@ -65,7 +65,9 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:max="100"
+        app:indicatorTrackGapSize="0dp"
         app:trackCornerRadius="4dp"
+        app:trackStopIndicatorSize="0dp"
         app:trackThickness="8dp" />
 
     <TextView

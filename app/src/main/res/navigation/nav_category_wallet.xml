@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    KHUNG do TV1 tạo ở Sprint 0. Chủ sở hữu THẬT: TV2.
-    Tab Cài đặt là lối vào Danh mục, Ví, Chuyển tiền. Giữ id settingsFragment (trùng id tab).
+    Graph của TV2. Tab Cài đặt là lối vào Danh mục, Ví (và Chuyển tiền, Nhắc nhở ở giai đoạn sau).
+    Giữ id settingsFragment (trùng id tab).
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -13,5 +13,24 @@
         android:id="@+id/settingsFragment"
         android:name="com.example.btlandroi.ui.settings.SettingsFragment"
         android:label="@string/nav_settings"
-        tools:layout="@layout/fragment_settings" />
+        tools:layout="@layout/fragment_settings">
+        <action
+            android:id="@+id/action_settings_to_categories"
+            app:destination="@id/categoryListFragment" />
+        <action
+            android:id="@+id/action_settings_to_wallets"
+            app:destination="@id/walletListFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/categoryListFragment"
+        android:name="com.example.btlandroi.ui.category.CategoryListFragment"
+        android:label="@string/category_title"
+        tools:layout="@layout/fragment_category_list" />
+
+    <fragment
+        android:id="@+id/walletListFragment"
+        android:name="com.example.btlandroi.ui.wallet.WalletListFragment"
+        android:label="@string/wallet_title"
+        tools:layout="@layout/fragment_wallet_list" />
 </navigation>

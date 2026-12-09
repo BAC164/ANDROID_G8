@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi của Cài đặt, Danh mục, Ví. Chủ sở hữu: TV2. -->
+<resources>
+    <!-- Cài đặt (lối vào) -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_data">Dữ liệu</string>
+    <string name="settings_categories">Danh mục</string>
+    <string name="settings_categories_desc">Thêm, sửa, xóa danh mục thu và chi</string>
+    <string name="settings_wallets">Ví</string>
+    <string name="settings_wallets_desc">Quản lý ví và số dư</string>
+
+    <!-- Dùng chung -->
+    <string name="common_back">Quay lại</string>
+    <string name="common_save">Lưu</string>
+    <string name="common_cancel">Hủy</string>
+    <string name="common_delete">Xóa</string>
+    <string name="common_color">Màu sắc</string>
+    <string name="name_error_empty">Vui lòng nhập tên</string>
+    <string name="name_error_too_long">Tên tối đa 30 ký tự</string>
+    <string name="name_error_duplicate">Tên này đã tồn tại</string>
+
+    <!-- Danh mục -->
+    <string name="category_title">Danh mục</string>
+    <string name="category_tab_expense">Chi</string>
+    <string name="category_tab_income">Thu</string>
+    <string name="category_add">Thêm danh mục</string>
+    <string name="category_edit">Sửa danh mục</string>
+    <string name="category_name">Tên danh mục</string>
+    <string name="category_empty">Chưa có danh mục nào. Bấm + để thêm.</string>
+    <string name="category_default_badge">Có sẵn</string>
+    <string name="category_delete_title">Xóa danh mục “%1$s”?</string>
+    <string name="category_delete_plain">Danh mục chưa có giao dịch nào.</string>
+    <string name="category_delete_move">Danh mục có %1$d giao dịch. Chọn danh mục để chuyển các giao dịch này sang:</string>
+    <string name="category_delete_move_confirm">Chuyển và xóa</string>
+    <string name="category_delete_no_target">Danh mục có %1$d giao dịch và không còn danh mục cùng loại để chuyển sang. Hãy thêm một danh mục khác trước.</string>
+    <string name="category_deleted">Đã xóa danh mục</string>
+    <string name="category_saved">Đã lưu danh mục</string>
+    <string name="category_error_not_found">Không tìm thấy danh mục</string>
+    <string name="category_error_system">Không thể thay đổi danh mục hệ thống</string>
+    <string name="category_error_in_use">Danh mục còn giao dịch, cần chuyển sang danh mục khác trước khi xóa</string>
+
+    <!-- Ví -->
+    <string name="wallet_title">Ví</string>
+    <string name="wallet_add">Thêm ví</string>
+    <string name="wallet_edit">Sửa ví</string>
+    <string name="wallet_name">Tên ví</string>
+    <string name="wallet_type">Loại ví</string>
+    <string name="wallet_type_cash">Tiền mặt</string>
+    <string name="wallet_type_bank">Ngân hàng</string>
+    <string name="wallet_type_ewallet">Ví điện tử</string>
+    <string name="wallet_initial_balance">Số dư ban đầu</string>
+    <string name="wallet_total_assets">Tổng tài sản</string>
+    <string name="wallet_empty">Chưa có ví nào. Bấm + để thêm.</string>
+    <string name="wallet_delete_title">Xóa ví “%1$s”?</string>
+    <string name="wallet_delete_message">Ví chưa có giao dịch nào nên có thể xóa.</string>
+    <string name="wallet_deleted">Đã xóa ví</string>
+    <string name="wallet_saved">Đã lưu ví</string>
+    <string name="wallet_error_negative">Số dư ban đầu không được âm</string>
+    <string name="wallet_error_in_use">Ví còn giao dịch nên không thể xóa</string>
+    <string name="wallet_error_last">Cần giữ lại ít nhất một ví</string>
+</resources>

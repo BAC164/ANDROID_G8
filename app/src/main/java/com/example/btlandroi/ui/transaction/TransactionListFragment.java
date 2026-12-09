@@ -57,8 +57,15 @@ public class TransactionListFragment extends Fragment {
         // --- Danh sách
         adapter = new TransactionAdapter();
         adapter.setGroupByDay(true);
-        adapter.setOnItemClickListener(d ->
-                TransactionEditFragment.open(NavHostFragment.findNavController(this), d.transaction.id));
+        adapter.setOnItemClickListener(d -> {
+            if (d.categoryIsSystem) {
+                // Chuyển khoản gồm 2 giao dịch ghép đôi: sửa một nửa sẽ làm lệch số dư hai ví.
+                Snackbar.make(binding.getRoot(), R.string.transaction_transfer_locked,
+                        Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            TransactionEditFragment.open(NavHostFragment.findNavController(this), d.transaction.id);
+        });
         binding.recycler.setAdapter(adapter);
         new ItemTouchHelper(new SwipeToDelete()).attachToRecyclerView(binding.recycler);
 
@@ -115,8 +122,8 @@ public class TransactionListFragment extends Fragment {
 
         @Override
         public int getSwipeDirs(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh) {
-            return adapter.getTransactionAt(vh.getBindingAdapterPosition()) == null
-                    ? 0 : super.getSwipeDirs(rv, vh);
+            TransactionDetail d = adapter.getTransactionAt(vh.getBindingAdapterPosition());
+            return d == null || d.categoryIsSystem ? 0 : super.getSwipeDirs(rv, vh);
         }
 
         @Override

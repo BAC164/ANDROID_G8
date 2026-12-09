@@ -22,6 +22,8 @@ public class TransactionDetail {
     @Nullable
     public String categoryIcon;
     public int categoryColor;
+    /** true: giao dịch chuyển khoản giữa ví (danh mục hệ thống), không sửa/xóa trực tiếp được. */
+    public boolean categoryIsSystem;
     public String walletName;
 
     /** So sánh nội dung, dùng cho DiffUtil của TransactionAdapter. */
@@ -34,6 +36,7 @@ public class TransactionDetail {
                 && Objects.equals(categoryName, o.categoryName)
                 && Objects.equals(categoryIcon, o.categoryIcon)
                 && categoryColor == o.categoryColor
+                && categoryIsSystem == o.categoryIsSystem
                 && Objects.equals(walletName, o.walletName);
     }
 }

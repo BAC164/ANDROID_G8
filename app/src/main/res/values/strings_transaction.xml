@@ -57,4 +57,5 @@
     <!-- Mô tả cho trình đọc màn hình (TalkBack) -->
     <string name="transaction_cd_income">Thu %1$s, %2$s, %3$s</string>
     <string name="transaction_cd_expense">Chi %1$s, %2$s, %3$s</string>
+    <string name="transaction_transfer_locked">Giao dịch chuyển khoản không sửa hoặc xóa trực tiếp được.</string>
 </resources>

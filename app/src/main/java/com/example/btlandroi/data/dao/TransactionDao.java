@@ -24,7 +24,7 @@ import java.util.List;
 public interface TransactionDao {
 
     String DETAIL_SELECT = "SELECT t.*, c.name AS categoryName, c.iconName AS categoryIcon, " +
-            "c.colorCode AS categoryColor, w.name AS walletName " +
+            "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName " +
             "FROM transactions t " +
             "JOIN categories c ON t.categoryId = c.id " +
             "JOIN wallets w ON t.walletId = w.id ";

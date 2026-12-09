@@ -118,7 +118,7 @@ public interface StatsDao {
     // ------------------------------------------------------------------ 6. Giao dịch gần nhất
 
     @Query("SELECT t.*, c.name AS categoryName, c.iconName AS categoryIcon, " +
-           "c.colorCode AS categoryColor, w.name AS walletName " +
+           "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName " +
            "FROM transactions t " +
            "JOIN categories c ON t.categoryId = c.id " +
            "JOIN wallets w ON t.walletId = w.id " +
@@ -137,7 +137,7 @@ public interface StatsDao {
      *           và tên danh mục. LIKE của SQLite chỉ không phân biệt hoa/thường với chữ ASCII.
      */
     @Query("SELECT t.*, c.name AS categoryName, c.iconName AS categoryIcon, " +
-           "c.colorCode AS categoryColor, w.name AS walletName " +
+           "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName " +
            "FROM transactions t " +
            "JOIN categories c ON t.categoryId = c.id " +
            "JOIN wallets w ON t.walletId = w.id " +
@@ -158,7 +158,7 @@ public interface StatsDao {
 
     /** Giống search() nhưng đồng bộ và không giới hạn số dòng: dùng khi xuất CSV. */
     @Query("SELECT t.*, c.name AS categoryName, c.iconName AS categoryIcon, " +
-           "c.colorCode AS categoryColor, w.name AS walletName " +
+           "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName " +
            "FROM transactions t " +
            "JOIN categories c ON t.categoryId = c.id " +
            "JOIN wallets w ON t.walletId = w.id " +

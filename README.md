@@ -7,7 +7,7 @@ Kiến trúc MVVM: `ui → viewmodel → repository → dao → entity`.
 
 | Yêu cầu | Phiên bản |
 |---|---|
-| Android Studio | Bản mới nhất (đã thử với AGP 9.5.3, Gradle 9.6.0) |
+| Android Studio | Bản mới nhất (đã thử với AGP 9.4.0, Gradle 9.6.0) |
 | JDK cho Gradle | JBR đi kèm Android Studio (Settings → Build Tools → Gradle → Gradle JDK) |
 | Android SDK | Platform 37 (compileSdk), minSdk 24 |
 
@@ -43,17 +43,15 @@ app/src/main/java/com/example/btlandroi/
 Tài nguyên: mỗi người một file `strings_*.xml` và một nav graph con (`nav_transaction` của TV1,
 `nav_stats` của TV3, `nav_budget` của TV4, `nav_category_wallet` của TV2). `nav_main.xml` chỉ `<include>` các graph con.
 
-### File KHUNG / STUB do TV1 tạo sẵn, chủ sở hữu thật sẽ viết tiếp
+### Tính năng đã hoàn thiện
 
-| File | Chủ thật | Giữ nguyên |
-|---|---|---|
-| `CategoryDao`, `WalletDao` | TV2 | `long insert(...)` |
-| `DefaultData` | TV2 | `static void seed(AppDatabase)` |
-| `ui/settings/SettingsFragment`, `nav_category_wallet.xml` | TV2 | id `settingsFragment` |
-| `values/themes.xml`, `colors.xml`, `values-night/colors.xml`, `drawable/ic_nav_*`, `ic_launcher` | TV2 | Theme gốc **Material3**, tên màu `income`, `expense` |
-| `BudgetDao`, `ui/budget/BudgetFragment`, `nav_budget.xml` | TV4 | id `budgetFragment` |
-| `BudgetChecker` | TV4 | `static void checkAfterSave(Context, TransactionEntity)` |
-| `CurrencyFormatter` | TV4 | `static String format(long)` → `"1.250.000 ₫"` |
+| Nhóm | Nội dung |
+|---|---|
+| Giao dịch | Danh sách theo ngày, thêm/sửa/xóa, hoàn tác khi xóa; chuyển khoản (2 giao dịch ghép đôi) bị khóa sửa/xóa trực tiếp |
+| Danh mục, Ví | CRUD, số dư tính động, chuyển tiền giữa ví (một transaction CSDL) |
+| Ngân sách | Hạn mức theo danh mục và tháng; `BudgetChecker` cảnh báo mức 80% và 100% |
+| Thông báo | `NotificationHelper` (2 kênh, quyền POST_NOTIFICATIONS), nhắc nhở hằng ngày bằng WorkManager (lệch vài phút là bình thường) |
+| Cài đặt | Chế độ tối, hiện ký hiệu tiền, xóa toàn bộ dữ liệu (2 bước), màn Nhắc nhở |
 
 ## 3. Quy ước chung (hợp đồng A.1 – A.4)
 

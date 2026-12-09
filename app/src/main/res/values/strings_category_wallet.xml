@@ -101,4 +101,5 @@
     <string name="wallet_error_negative">Số dư ban đầu không được âm</string>
     <string name="wallet_error_in_use">Ví còn giao dịch nên không thể xóa</string>
     <string name="wallet_error_last">Cần giữ lại ít nhất một ví</string>
+    <string name="category_icon">Biểu tượng</string>
 </resources>

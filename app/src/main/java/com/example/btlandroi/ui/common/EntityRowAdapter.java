@@ -30,9 +30,16 @@ public class EntityRowAdapter extends RecyclerView.Adapter<EntityRowAdapter.Hold
         @Nullable public final String subtitle;
         @Nullable public final String trailing;
         @ColorInt public final int color;
+        @Nullable public final String icon;
 
         public Row(long id, @NonNull String title, @Nullable String subtitle,
                    @Nullable String trailing, @ColorInt int color) {
+            this(id, title, subtitle, trailing, color, null);
+        }
+
+        public Row(long id, @NonNull String title, @Nullable String subtitle,
+                   @Nullable String trailing, @ColorInt int color, @Nullable String icon) {
+            this.icon = icon;
             this.id = id;
             this.title = title;
             this.subtitle = subtitle;
@@ -42,7 +49,8 @@ public class EntityRowAdapter extends RecyclerView.Adapter<EntityRowAdapter.Hold
 
         boolean sameContent(Row o) {
             return title.equals(o.title) && Objects.equals(subtitle, o.subtitle)
-                    && Objects.equals(trailing, o.trailing) && color == o.color;
+                    && Objects.equals(trailing, o.trailing) && color == o.color
+                    && Objects.equals(icon, o.icon);
         }
     }
 
@@ -71,7 +79,7 @@ public class EntityRowAdapter extends RecyclerView.Adapter<EntityRowAdapter.Hold
     @Override
     public void onBindViewHolder(@NonNull Holder h, int position) {
         Row r = differ.getCurrentList().get(position);
-        h.b.tvIcon.setText(r.title.isEmpty() ? "?" : r.title.substring(0, 1).toUpperCase(Locale.ROOT));
+        h.b.tvIcon.setText(CategoryIcons.glyph(r.icon, r.title));
         h.b.tvIcon.setBackgroundTintList(ColorStateList.valueOf(r.color));
         h.b.tvTitle.setText(r.title);
         h.b.tvSubtitle.setText(r.subtitle);

@@ -35,6 +35,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.Holder> {
         @Override public boolean areContentsTheSame(@NonNull BudgetWithSpent a, @NonNull BudgetWithSpent b) {
             return a.spent == b.spent && a.budget.amountLimit == b.budget.amountLimit
                     && a.categoryColor == b.categoryColor
+                    && java.util.Objects.equals(a.categoryIcon, b.categoryIcon)
                     && String.valueOf(a.categoryName).equals(String.valueOf(b.categoryName));
         }
     };
@@ -56,7 +57,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.Holder> {
     public void onBindViewHolder(@NonNull Holder h, int position) {
         BudgetWithSpent it = differ.getCurrentList().get(position);
         String name = it.categoryName == null ? "" : it.categoryName;
-        h.b.tvIcon.setText(name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT));
+        h.b.tvIcon.setText(com.example.btlandroi.ui.common.CategoryIcons.glyph(it.categoryIcon, name));
         h.b.tvIcon.setBackgroundTintList(ColorStateList.valueOf(it.categoryColor));
         h.b.tvName.setText(name);
         h.b.tvAmounts.setText(h.itemView.getContext().getString(R.string.budget_spent_of,

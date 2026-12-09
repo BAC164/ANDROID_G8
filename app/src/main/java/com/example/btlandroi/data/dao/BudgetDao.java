@@ -33,13 +33,13 @@ public interface BudgetDao {
     @Delete
     int delete(Budget b);
 
-    @Query("SELECT b.*, c.name AS categoryName, c.colorCode AS categoryColor, " +
+    @Query("SELECT b.*, c.name AS categoryName, c.colorCode AS categoryColor, c.iconName AS categoryIcon, " +
             SPENT_SUBQUERY + " AS spent " +
             "FROM budgets b JOIN categories c ON c.id = b.categoryId " +
             "WHERE b.month = :month AND b.year = :year ORDER BY c.name")
     LiveData<List<BudgetWithSpent>> getWithSpent(int month, int year, long from, long to);
 
-    @Query("SELECT b.*, c.name AS categoryName, c.colorCode AS categoryColor, " +
+    @Query("SELECT b.*, c.name AS categoryName, c.colorCode AS categoryColor, c.iconName AS categoryIcon, " +
             SPENT_SUBQUERY + " AS spent " +
             "FROM budgets b JOIN categories c ON c.id = b.categoryId " +
             "WHERE b.month = :month AND b.year = :year ORDER BY c.name")

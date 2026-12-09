@@ -137,7 +137,7 @@ public class TransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         boolean income = d.transaction.type == Constants.TYPE_INCOME;
 
         String name = d.categoryName == null ? "" : d.categoryName;
-        h.b.tvIcon.setText(name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT));
+        h.b.tvIcon.setText(com.example.btlandroi.ui.common.CategoryIcons.glyph(d.categoryIcon, name));
         h.b.tvIcon.setBackgroundTintList(ColorStateList.valueOf(d.categoryColor));
         h.b.tvCategory.setText(name);
 

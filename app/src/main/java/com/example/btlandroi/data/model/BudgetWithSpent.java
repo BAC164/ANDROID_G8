@@ -16,6 +16,8 @@ public class BudgetWithSpent {
     public String categoryName;
 
     public int categoryColor;
+    @androidx.annotation.Nullable
+    public String categoryIcon;
 
     public long spent;
 

@@ -16,6 +16,7 @@ import com.example.btlandroi.R;
 import com.example.btlandroi.data.entity.Category;
 import com.example.btlandroi.databinding.DialogCategoryEditBinding;
 import com.example.btlandroi.databinding.FragmentCategoryListBinding;
+import com.example.btlandroi.ui.common.CategoryIcons;
 import com.example.btlandroi.ui.common.ColorPalette;
 import com.example.btlandroi.ui.common.EntityRowAdapter;
 import com.example.btlandroi.ui.common.NameRules;
@@ -75,7 +76,8 @@ public class CategoryListFragment extends Fragment {
             List<EntityRowAdapter.Row> rows = new ArrayList<>();
             for (Category c : current) {
                 rows.add(new EntityRowAdapter.Row(c.id, c.name,
-                        c.isDefault ? getString(R.string.category_default_badge) : null, null, c.colorCode));
+                        c.isDefault ? getString(R.string.category_default_badge) : null, null, c.colorCode,
+                        c.iconName));
             }
             adapter.submitList(rows);
             binding.tvEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
@@ -95,6 +97,9 @@ public class CategoryListFragment extends Fragment {
         int[] color = {editing != null ? editing.colorCode : ColorPalette.first()};
         if (editing != null) d.etName.setText(editing.name);
         ColorPalette.bind(d.colorRow, color[0], c -> color[0] = c);
+        String[] icon = {editing != null && editing.iconName != null ? editing.iconName
+                : CategoryIcons.DEFAULT_KEY};
+        CategoryIcons.bind(d.iconRow, icon[0], k -> icon[0] = k);
 
         MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(editing == null ? R.string.category_add : R.string.category_edit)
@@ -110,10 +115,8 @@ public class CategoryListFragment extends Fragment {
                 c.name = NameRules.clean(d.etName.getText());
                 c.type = editing != null ? editing.type : vm.getType();
                 c.colorCode = color[0];
-                if (editing == null) {
-                    c.iconName = "ic_cat_other";
-                    c.isDefault = false;
-                }
+                c.iconName = icon[0];
+                if (editing == null) c.isDefault = false;
                 vm.save(c, err -> {
                     if (err == 0) {
                         dialog.dismiss();

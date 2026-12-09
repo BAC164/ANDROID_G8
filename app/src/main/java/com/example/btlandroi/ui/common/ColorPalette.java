@@ -37,13 +37,16 @@ public final class ColorPalette {
         float d = ctx.getResources().getDisplayMetrics().density;
         int size = (int) (44 * d);
         int margin = (int) (4 * d);
+        android.util.TypedValue tv = new android.util.TypedValue();
+        ctx.getTheme().resolveAttribute(com.google.android.material.R.attr.colorOnSurface, tv, true);
+        int stroke = tv.data;
         row.removeAllViews();
         for (int color : COLORS) {
             View v = new View(ctx);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
             lp.setMargins(margin, margin, margin, margin);
             v.setLayoutParams(lp);
-            v.setBackground(swatch(color, color == selected, d));
+            v.setBackground(swatch(color, color == selected, d, stroke));
             v.setContentDescription(String.format("#%06X", color & 0xFFFFFF));
             v.setOnClickListener(x -> {
                 onPick.accept(color);
@@ -53,11 +56,11 @@ public final class ColorPalette {
         }
     }
 
-    private static GradientDrawable swatch(int color, boolean selected, float density) {
+    private static GradientDrawable swatch(int color, boolean selected, float density, int strokeColor) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
         g.setColor(color);
-        if (selected) g.setStroke((int) (3 * density), 0xFF212121);
+        if (selected) g.setStroke((int) (3 * density), strokeColor);
         return g;
     }
 }

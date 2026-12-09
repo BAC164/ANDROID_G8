@@ -50,6 +50,7 @@ public class SettingsFragment extends Fragment {
         binding.rowCategories.setOnClickListener(v -> go(R.id.action_settings_to_categories));
         binding.rowWallets.setOnClickListener(v -> go(R.id.action_settings_to_wallets));
         binding.rowTransfer.setOnClickListener(v -> go(R.id.action_settings_to_transfer));
+        binding.rowReminder.setOnClickListener(v -> go(R.id.action_settings_to_reminder));
 
         // --- Khác
         binding.rowAbout.setOnClickListener(v -> showAbout());

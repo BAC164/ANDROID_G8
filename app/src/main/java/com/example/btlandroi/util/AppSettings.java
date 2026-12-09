@@ -15,6 +15,9 @@ public final class AppSettings {
     private static final String PREFS = "settings";
     private static final String KEY_NIGHT_MODE = "night_mode";
     private static final String KEY_SHOW_SYMBOL = "show_currency_symbol";
+    private static final String KEY_REMINDER_ON = "reminder_enabled";
+    private static final String KEY_REMINDER_HOUR = "reminder_hour";
+    private static final String KEY_REMINDER_MINUTE = "reminder_minute";
 
     private AppSettings() { }
 
@@ -45,5 +48,25 @@ public final class AppSettings {
     public static void setShowCurrencySymbol(@NonNull Context ctx, boolean show) {
         prefs(ctx).edit().putBoolean(KEY_SHOW_SYMBOL, show).apply();
         CurrencyFormatter.setShowSymbol(show);
+    }
+
+    // ------------------------------------------------------------------ Nhắc nhở (TV4, T4.9)
+
+    public static boolean isReminderEnabled(@NonNull Context ctx) {
+        return prefs(ctx).getBoolean(KEY_REMINDER_ON, false);
+    }
+
+    /** Giờ nhắc mặc định 20:00. */
+    public static int getReminderHour(@NonNull Context ctx) {
+        return prefs(ctx).getInt(KEY_REMINDER_HOUR, 20);
+    }
+
+    public static int getReminderMinute(@NonNull Context ctx) {
+        return prefs(ctx).getInt(KEY_REMINDER_MINUTE, 0);
+    }
+
+    public static void setReminder(@NonNull Context ctx, boolean enabled, int hour, int minute) {
+        prefs(ctx).edit().putBoolean(KEY_REMINDER_ON, enabled)
+                .putInt(KEY_REMINDER_HOUR, hour).putInt(KEY_REMINDER_MINUTE, minute).apply();
     }
 }

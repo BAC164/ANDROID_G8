@@ -6,6 +6,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -19,6 +21,7 @@ import com.example.btlandroi.data.entity.Category;
 import com.example.btlandroi.data.model.BudgetWithSpent;
 import com.example.btlandroi.databinding.DialogBudgetEditBinding;
 import com.example.btlandroi.databinding.FragmentBudgetBinding;
+import com.example.btlandroi.notification.NotificationHelper;
 import com.example.btlandroi.ui.transaction.AmountInput;
 import com.example.btlandroi.util.CurrencyFormatter;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -39,6 +42,10 @@ public class BudgetFragment extends Fragment {
     private BudgetAdapter adapter;
     private List<BudgetWithSpent> current = new ArrayList<>();
     private List<Category> categories = new ArrayList<>();
+
+    /** Cảnh báo ngân sách cần quyền thông báo (Android 13+); bị từ chối thì app vẫn chạy bình thường. */
+    private final ActivityResultLauncher<String> permissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
 
     @Nullable
     @Override
@@ -125,6 +132,9 @@ public class BudgetFragment extends Fragment {
                     if (err == 0) {
                         dialog.dismiss();
                         toast(R.string.budget_saved);
+                        if (NotificationHelper.needsPermissionRequest(requireContext())) {
+                            permissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS);
+                        }
                     } else if (err == R.string.budget_error_amount) {
                         d.tilLimit.setError(getString(err));
                     } else {

@@ -23,6 +23,9 @@
         <action
             android:id="@+id/action_settings_to_transfer"
             app:destination="@id/transferFragment" />
+        <action
+            android:id="@+id/action_settings_to_reminder"
+            app:destination="@id/reminderFragment" />
     </fragment>
 
     <fragment
@@ -42,4 +45,11 @@
         android:name="com.example.btlandroi.ui.wallet.TransferFragment"
         android:label="@string/transfer_title"
         tools:layout="@layout/fragment_transfer" />
+
+    <!-- Màn của TV4, đặt trong graph của tab Cài đặt để mở được từ Cài đặt. -->
+    <fragment
+        android:id="@+id/reminderFragment"
+        android:name="com.example.btlandroi.ui.reminder.ReminderFragment"
+        android:label="@string/reminder_title"
+        tools:layout="@layout/fragment_reminder" />
 </navigation>

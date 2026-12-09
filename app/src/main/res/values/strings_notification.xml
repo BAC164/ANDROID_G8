@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi của thông báo và nhắc nhở. Chủ sở hữu: TV4. -->
+<resources>
+    <string name="channel_reminder_name">Nhắc nhở ghi chép</string>
+    <string name="channel_reminder_desc">Nhắc ghi lại thu chi mỗi ngày</string>
+    <string name="channel_budget_name">Cảnh báo ngân sách</string>
+    <string name="channel_budget_desc">Báo khi chi tiêu gần hoặc vượt hạn mức ngân sách</string>
+
+    <string name="notif_reminder_title">Đã đến giờ ghi chép</string>
+    <string name="notif_reminder_text">Hôm nay bạn đã chi tiêu gì? Ghi lại ngay để không quên.</string>
+    <string name="notif_budget_warning_title">Sắp vượt ngân sách “%1$s”</string>
+    <string name="notif_budget_warning_text">Đã dùng %1$d%% hạn mức (%2$s / %3$s)</string>
+    <string name="notif_budget_exceeded_title">Đã vượt ngân sách “%1$s”</string>
+    <string name="notif_budget_exceeded_text">Vượt hạn mức %1$s (%2$s / %3$s)</string>
+
+    <!-- Màn Nhắc nhở -->
+    <string name="settings_reminder">Nhắc nhở hằng ngày</string>
+    <string name="settings_reminder_desc">Nhận thông báo nhắc ghi chép thu chi mỗi ngày</string>
+    <string name="reminder_title">Nhắc nhở</string>
+    <string name="reminder_enable">Bật nhắc nhở hằng ngày</string>
+    <string name="reminder_time">Giờ nhắc</string>
+    <string name="reminder_time_value">%1$02d:%2$02d</string>
+    <string name="reminder_pick_time">Chọn giờ nhắc</string>
+    <string name="reminder_note">Nhắc nhở dùng WorkManager nên giờ nhắc có thể lệch vài phút: đây là đánh đổi để tiết kiệm pin.</string>
+    <string name="reminder_enabled_at">Sẽ nhắc mỗi ngày lúc %1$s</string>
+    <string name="reminder_disabled">Đã tắt nhắc nhở</string>
+    <string name="notif_permission_denied">Chưa cấp quyền thông báo, nhắc nhở sẽ không hiện. Bạn có thể bật trong cài đặt hệ thống.</string>
+</resources>

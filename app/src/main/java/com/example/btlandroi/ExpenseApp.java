@@ -13,6 +13,11 @@ public class ExpenseApp extends Application {
     public void onCreate() {
         super.onCreate();
         com.example.btlandroi.util.AppSettings.applyAtStartup(this);
+        // TV4: kênh thông báo, cảnh báo ngân sách và nhắc nhở hằng ngày.
+        com.example.btlandroi.notification.NotificationHelper.createChannels(this);
+        com.example.btlandroi.notification.BudgetChecker.setNotifier(
+                com.example.btlandroi.notification.NotificationHelper::showBudgetAlert);
+        com.example.btlandroi.notification.ReminderScheduler.ensureScheduled(this);
         if (BuildConfig.DEBUG) enableStrictMode();
     }
 

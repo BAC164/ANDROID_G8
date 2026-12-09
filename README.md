@@ -52,6 +52,9 @@ Tài nguyên: mỗi người một file `strings_*.xml` và một nav graph con 
 | Ngân sách | Hạn mức theo danh mục và tháng; `BudgetChecker` cảnh báo mức 80% và 100% |
 | Thông báo | `NotificationHelper` (2 kênh, quyền POST_NOTIFICATIONS), nhắc nhở hằng ngày bằng WorkManager (lệch vài phút là bình thường) |
 | Cài đặt | Chế độ tối, hiện ký hiệu tiền, xóa toàn bộ dữ liệu (2 bước), màn Nhắc nhở |
+| Định kỳ | Giao dịch lặp (ngày/tuần/tháng): `RecurringProcessor` tạo giao dịch thật, bù các lần bỏ lỡ, chạy khi mở app và mỗi 6 giờ qua WorkManager |
+| Mục tiêu | Mục tiêu tiết kiệm có nạp/rút và phần trăm đạt được |
+| Lọc | Màn Giao dịch có ô tìm không dấu (ghi chú, danh mục, ví, số tiền) và lọc theo loại/danh mục/ví; ví và danh mục dùng nhiều nhất được xếp lên đầu khi thêm giao dịch |
 | Sao lưu | Xuất/nhập toàn bộ dữ liệu ra file JSON (`BackupRepository`), khôi phục trong một transaction nên file hỏng không làm mất dữ liệu cũ |
 
 ## 3. Quy ước chung (hợp đồng A.1 – A.4)

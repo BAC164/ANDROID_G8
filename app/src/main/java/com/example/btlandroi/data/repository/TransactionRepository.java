@@ -68,6 +68,16 @@ public class TransactionRepository {
         });
     }
 
+    /** Danh mục thu + chi (không gồm hệ thống) và ví, đọc ở luồng nền, trả về luồng chính. */
+    public void loadFilterOptions(java.util.function.BiConsumer<List<Category>, List<Wallet>> cb) {
+        AppExecutors.diskIO().execute(() -> {
+            List<Category> cats = new java.util.ArrayList<>(dao.pickableCategoriesSync(com.example.btlandroi.util.Constants.TYPE_EXPENSE));
+            cats.addAll(dao.pickableCategoriesSync(com.example.btlandroi.util.Constants.TYPE_INCOME));
+            List<Wallet> wallets = dao.pickableWalletsSync();
+            AppExecutors.mainThread().execute(() -> cb.accept(cats, wallets));
+        });
+    }
+
     // ------------------------------------------------------------------ Đọc
 
     /** Hợp đồng A.4. */

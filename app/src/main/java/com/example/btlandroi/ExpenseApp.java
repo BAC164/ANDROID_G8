@@ -18,6 +18,8 @@ public class ExpenseApp extends Application {
         com.example.btlandroi.notification.BudgetChecker.setNotifier(
                 com.example.btlandroi.notification.NotificationHelper::showBudgetAlert);
         com.example.btlandroi.notification.ReminderScheduler.ensureScheduled(this);
+        com.example.btlandroi.recurring.RecurringScheduler.ensureScheduled(this);
+        com.example.btlandroi.recurring.RecurringScheduler.runNow(this);
         if (BuildConfig.DEBUG) enableStrictMode();
     }
 

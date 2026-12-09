@@ -79,4 +79,18 @@ public class MigrationTest {
             assertEquals(true, found);
         }
     }
+
+    @Test
+    public void migrate2To3_createsRecurringAndGoalsTables() {
+        db.execSQL("CREATE TABLE wallets (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, "
+                + "type INTEGER NOT NULL, initialBalance INTEGER NOT NULL, colorCode INTEGER NOT NULL)");
+        AppDatabase.MIGRATION_2_3.migrate(db);
+        db.execSQL("INSERT INTO categories (id,name,type,iconName,colorCode,isSystem,isDefault) VALUES (1,'Ăn',0,NULL,1,0,1)");
+        db.execSQL("INSERT INTO wallets (id,name,type,initialBalance,colorCode) VALUES (1,'A',0,0,1)");
+        db.execSQL("INSERT INTO recurring (amount,type,categoryId,walletId,note,frequency,anchorDay,nextDue,active) "
+                + "VALUES (5,0,1,1,NULL,2,5,100,1)");
+        db.execSQL("INSERT INTO goals (name,targetAmount,savedAmount) VALUES ('x',10,0)");
+        try (Cursor c = db.query("SELECT COUNT(*) FROM recurring")) { c.moveToFirst(); assertEquals(1, c.getInt(0)); }
+        try (Cursor c = db.query("SELECT COUNT(*) FROM goals")) { c.moveToFirst(); assertEquals(1, c.getInt(0)); }
+    }
 }

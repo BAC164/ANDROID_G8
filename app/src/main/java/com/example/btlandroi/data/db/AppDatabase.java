@@ -15,7 +15,11 @@ import com.example.btlandroi.data.dao.CategoryDao;
 import com.example.btlandroi.data.dao.StatsDao;
 import com.example.btlandroi.data.dao.TransactionDao;
 import com.example.btlandroi.data.dao.WalletDao;
+import com.example.btlandroi.data.dao.GoalDao;
+import com.example.btlandroi.data.dao.RecurringDao;
 import com.example.btlandroi.data.entity.Budget;
+import com.example.btlandroi.data.entity.Goal;
+import com.example.btlandroi.data.entity.Recurring;
 import com.example.btlandroi.data.entity.Category;
 import com.example.btlandroi.data.entity.TransactionEntity;
 import com.example.btlandroi.data.entity.Wallet;
@@ -30,8 +34,9 @@ import com.example.btlandroi.util.Constants;
  *
  * Không có Converters: tiền và ngày đều lưu long, boolean Room tự lưu 0/1.
  */
-@Database(entities = {Wallet.class, Category.class, TransactionEntity.class, Budget.class},
-        version = 2, exportSchema = true)
+@Database(entities = {Wallet.class, Category.class, TransactionEntity.class, Budget.class,
+        Recurring.class, Goal.class},
+        version = 3, exportSchema = true)
 public abstract class AppDatabase extends RoomDatabase {
 
     public abstract TransactionDao transactionDao();   // TV1
@@ -39,6 +44,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract WalletDao walletDao();             // TV2
     public abstract StatsDao statsDao();               // TV3
     public abstract BudgetDao budgetDao();             // TV4
+    public abstract RecurringDao recurringDao();
+    public abstract GoalDao goalDao();
 
     /** v1 → v2: thêm transferId và ghép các cặp chuyển khoản đã có (cùng danh mục hệ thống, ngày, số tiền). */
     public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
@@ -55,6 +62,23 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** v2 → v3: thêm bảng recurring (giao dịch định kỳ) và goals (mục tiêu tiết kiệm). */
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `recurring` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`amount` INTEGER NOT NULL, `type` INTEGER NOT NULL, `categoryId` INTEGER NOT NULL, "
+                    + "`walletId` INTEGER NOT NULL, `note` TEXT, `frequency` INTEGER NOT NULL, "
+                    + "`anchorDay` INTEGER NOT NULL, `nextDue` INTEGER NOT NULL, `active` INTEGER NOT NULL, "
+                    + "FOREIGN KEY(`categoryId`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , "
+                    + "FOREIGN KEY(`walletId`) REFERENCES `wallets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_recurring_categoryId` ON `recurring` (`categoryId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_recurring_walletId` ON `recurring` (`walletId`)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `goals` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`name` TEXT, `targetAmount` INTEGER NOT NULL, `savedAmount` INTEGER NOT NULL)");
+        }
+    };
+
     private static volatile AppDatabase INSTANCE;
 
     public static AppDatabase getInstance(@NonNull Context ctx) {
@@ -63,7 +87,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 if (INSTANCE == null) {
                     Context app = ctx.getApplicationContext();
                     INSTANCE = Room.databaseBuilder(app, AppDatabase.class, Constants.DATABASE_NAME)
-                            .addMigrations(MIGRATION_1_2)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                             .addCallback(new Callback() {
                                 @Override
                                 public void onCreate(@NonNull SupportSQLiteDatabase db) {

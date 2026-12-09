@@ -31,7 +31,7 @@ public final class CategoryIcons {
 
     /** Icon ví theo loại (Constants.WALLET_*), dùng khóa riêng để hiển thị qua {@link #glyph}. */
     public static final String[][] WALLET = {
-            {"wallet_0", "💵"}, {"wallet_1", "🏦"}, {"wallet_2", "📱"},
+            {"wallet_0", "💵"}, {"wallet_1", "🏦"}, {"wallet_2", "📱"}, {"goal", "🎯"},
     };
 
     public static String walletKey(int type) { return "wallet_" + type; }

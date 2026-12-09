@@ -117,7 +117,7 @@ public class TransactionEditFragment extends Fragment {
             for (Wallet w : wallets) names.add(w.name);
             binding.actvWallet.setAdapter(new ArrayAdapter<>(requireContext(),
                     android.R.layout.simple_list_item_1, names));
-            // Thêm mới: chọn sẵn ví đầu tiên ("Tiền mặt") cho nhanh.
+            // Thêm mới: chọn sẵn ví đầu tiên = ví dùng nhiều nhất, cho nhanh.
             if (!vm.isEditMode() && vm.getWalletId() == null && !wallets.isEmpty()) {
                 vm.setWalletId(wallets.get(0).id);
             }

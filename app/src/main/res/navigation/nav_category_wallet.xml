@@ -26,6 +26,12 @@
         <action
             android:id="@+id/action_settings_to_reminder"
             app:destination="@id/reminderFragment" />
+        <action
+            android:id="@+id/action_settings_to_recurring"
+            app:destination="@id/recurringListFragment" />
+        <action
+            android:id="@+id/action_settings_to_goals"
+            app:destination="@id/goalListFragment" />
     </fragment>
 
     <fragment
@@ -52,4 +58,16 @@
         android:name="com.example.btlandroi.ui.reminder.ReminderFragment"
         android:label="@string/reminder_title"
         tools:layout="@layout/fragment_reminder" />
+
+    <fragment
+        android:id="@+id/recurringListFragment"
+        android:name="com.example.btlandroi.ui.recurring.RecurringListFragment"
+        android:label="@string/recurring_title"
+        tools:layout="@layout/fragment_simple_list" />
+
+    <fragment
+        android:id="@+id/goalListFragment"
+        android:name="com.example.btlandroi.ui.goal.GoalListFragment"
+        android:label="@string/goal_title"
+        tools:layout="@layout/fragment_simple_list" />
 </navigation>

@@ -71,9 +71,20 @@ public interface TransactionDao {
     // WalletRepository.getAll(), có thể chuyển sang dùng hàm của TV2.
 
     /** Danh mục người dùng được chọn khi nhập giao dịch: đúng loại, KHÔNG gồm danh mục hệ thống. */
-    @Query("SELECT * FROM categories WHERE type = :type AND isSystem = 0 ORDER BY id")
+    @Query("SELECT c.* FROM categories c WHERE c.type = :type AND c.isSystem = 0 " +
+           "ORDER BY (SELECT COUNT(*) FROM transactions t WHERE t.categoryId = c.id) DESC, c.id")
     LiveData<List<Category>> pickableCategories(int type);
 
-    @Query("SELECT * FROM wallets ORDER BY id")
+    /** Ví dùng nhiều nhất lên đầu (form thêm mới chọn sẵn ví đầu tiên). */
+    @Query("SELECT w.* FROM wallets w " +
+           "ORDER BY (SELECT COUNT(*) FROM transactions t WHERE t.walletId = w.id) DESC, w.id")
     LiveData<List<Wallet>> pickableWallets();
+
+    @Query("SELECT c.* FROM categories c WHERE c.type = :type AND c.isSystem = 0 " +
+           "ORDER BY (SELECT COUNT(*) FROM transactions t WHERE t.categoryId = c.id) DESC, c.id")
+    List<Category> pickableCategoriesSync(int type);
+
+    @Query("SELECT w.* FROM wallets w " +
+           "ORDER BY (SELECT COUNT(*) FROM transactions t WHERE t.walletId = w.id) DESC, w.id")
+    List<Wallet> pickableWalletsSync();
 }

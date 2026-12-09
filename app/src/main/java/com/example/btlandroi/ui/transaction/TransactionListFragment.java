@@ -21,7 +21,10 @@ import com.example.btlandroi.R;
 import com.example.btlandroi.data.model.TransactionDetail;
 import com.example.btlandroi.databinding.FragmentTransactionListBinding;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
+import com.example.btlandroi.util.Constants;
 import com.google.android.material.snackbar.Snackbar;
+
+import java.util.List;
 
 /**
  * Tab "Giao dịch" (T1.8, T1.10). Chủ sở hữu: TV1.
@@ -80,12 +83,27 @@ public class TransactionListFragment extends Fragment {
         binding.recycler.setAdapter(adapter);
         new ItemTouchHelper(new SwipeToDelete()).attachToRecyclerView(binding.recycler);
 
-        vm.transactions.observe(getViewLifecycleOwner(), list -> {
+        vm.shown.observe(getViewLifecycleOwner(), list -> {
             adapter.submitList(list);
             int n = list == null ? 0 : list.size();
-            binding.tvCount.setText(getString(R.string.transaction_count, n));
+            List<TransactionDetail> all = vm.transactions.getValue();
+            int total = all == null ? 0 : all.size();
+            binding.tvCount.setText(vm.currentFilter().isActive()
+                    ? getString(R.string.filter_active_format, n, total)
+                    : getString(R.string.transaction_count, n));
             binding.tvEmpty.setVisibility(n == 0 ? View.VISIBLE : View.GONE);
         });
+
+        // --- Tìm kiếm và lọc
+        binding.etSearch.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(android.text.Editable s) {
+                vm.setFilter(vm.currentFilter().withQuery(s.toString()));
+            }
+        });
+        binding.btnFilter.setOnClickListener(v -> showFilterDialog());
+        updateFilterButton();
 
         // --- Thêm mới
         binding.fabAdd.setOnClickListener(v ->
@@ -97,6 +115,69 @@ public class TransactionListFragment extends Fragment {
                 if (dy > 0) binding.fabAdd.shrink();
                 else if (dy < 0) binding.fabAdd.extend();
             }
+        });
+    }
+
+    private void updateFilterButton() {
+        boolean on = vm.currentFilter().hasOptions();
+        binding.btnFilter.setText(on ? getString(R.string.filter_button) + " •" : getString(R.string.filter_button));
+    }
+
+    private void showFilterDialog() {
+        vm.loadFilterOptions((cats, wallets) -> {
+            if (binding == null) return;
+            com.example.btlandroi.databinding.DialogFilterBinding d =
+                    com.example.btlandroi.databinding.DialogFilterBinding.inflate(getLayoutInflater());
+            TransactionFilter cur = vm.currentFilter();
+            int[] type = {cur.type};
+            long[] catId = {cur.categoryId};
+            long[] walletId = {cur.walletId};
+
+            d.toggleType.check(type[0] == Constants.TYPE_INCOME ? R.id.btnIncome
+                    : type[0] == Constants.TYPE_EXPENSE ? R.id.btnExpense : R.id.btnAll);
+            d.toggleType.addOnButtonCheckedListener((g, id, checked) -> {
+                if (!checked) return;
+                type[0] = id == R.id.btnIncome ? Constants.TYPE_INCOME
+                        : id == R.id.btnExpense ? Constants.TYPE_EXPENSE : TransactionFilter.ANY_TYPE;
+            });
+
+            String[] cNames = new String[cats.size() + 1];
+            cNames[0] = getString(R.string.filter_category_all);
+            String cCur = cNames[0];
+            for (int i = 0; i < cats.size(); i++) {
+                cNames[i + 1] = cats.get(i).name;
+                if (cats.get(i).id == catId[0]) cCur = cNames[i + 1];
+            }
+            d.actCategory.setAdapter(new android.widget.ArrayAdapter<>(requireContext(),
+                    android.R.layout.simple_list_item_1, cNames));
+            d.actCategory.setText(cCur, false);
+            d.actCategory.setOnItemClickListener((p, v, pos, id) -> catId[0] = pos == 0 ? 0 : cats.get(pos - 1).id);
+
+            String[] wNames = new String[wallets.size() + 1];
+            wNames[0] = getString(R.string.filter_wallet_all);
+            String wCur = wNames[0];
+            for (int i = 0; i < wallets.size(); i++) {
+                wNames[i + 1] = wallets.get(i).name;
+                if (wallets.get(i).id == walletId[0]) wCur = wNames[i + 1];
+            }
+            d.actWallet.setAdapter(new android.widget.ArrayAdapter<>(requireContext(),
+                    android.R.layout.simple_list_item_1, wNames));
+            d.actWallet.setText(wCur, false);
+            d.actWallet.setOnItemClickListener((p, v, pos, id) -> walletId[0] = pos == 0 ? 0 : wallets.get(pos - 1).id);
+
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.filter_title)
+                    .setView(d.getRoot())
+                    .setPositiveButton(R.string.filter_apply, (dlg, w) -> {
+                        vm.setFilter(vm.currentFilter().withOptions(type[0], catId[0], walletId[0]));
+                        updateFilterButton();
+                    })
+                    .setNeutralButton(R.string.filter_clear, (dlg, w) -> {
+                        vm.setFilter(vm.currentFilter().withOptions(TransactionFilter.ANY_TYPE, 0, 0));
+                        updateFilterButton();
+                    })
+                    .setNegativeButton(R.string.common_cancel, null)
+                    .show();
         });
     }
 

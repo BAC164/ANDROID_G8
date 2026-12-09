@@ -79,6 +79,20 @@ public class BackupRepository {
                 budgets.put(new JSONObject().put("id", b.id).put("categoryId", b.categoryId)
                         .put("amountLimit", b.amountLimit).put("month", b.month).put("year", b.year));
             }
+            JSONArray recs = new JSONArray();
+            for (com.example.btlandroi.data.entity.Recurring r : db.recurringDao().allSync()) {
+                recs.put(new JSONObject().put("id", r.id).put("amount", r.amount).put("type", r.type)
+                        .put("categoryId", r.categoryId).put("walletId", r.walletId)
+                        .put("note", r.note == null ? JSONObject.NULL : r.note)
+                        .put("frequency", r.frequency).put("anchorDay", r.anchorDay)
+                        .put("nextDue", r.nextDue).put("active", r.active));
+            }
+            JSONArray goals = new JSONArray();
+            for (com.example.btlandroi.data.entity.Goal g : db.goalDao().allSync()) {
+                goals.put(new JSONObject().put("id", g.id).put("name", g.name)
+                        .put("targetAmount", g.targetAmount).put("savedAmount", g.savedAmount));
+            }
+            root.put("recurring", recs).put("goals", goals);
             root.put("categories", cats).put("wallets", wallets)
                     .put("transactions", txs).put("budgets", budgets);
             return root.toString();
@@ -96,6 +110,8 @@ public class BackupRepository {
         final List<Wallet> wallets = new ArrayList<>();
         final List<TransactionEntity> txs = new ArrayList<>();
         final List<Budget> budgets = new ArrayList<>();
+        final List<com.example.btlandroi.data.entity.Recurring> recs = new ArrayList<>();
+        final List<com.example.btlandroi.data.entity.Goal> goals = new ArrayList<>();
         try {
             JSONObject root = new JSONObject(json);
             if (!FORMAT.equals(root.optString("format"))) return R.string.backup_error_invalid;
@@ -150,6 +166,33 @@ public class BackupRepository {
                 b.year = o.getInt("year");
                 budgets.add(b);
             }
+            // Hai mảng dưới có từ phiên bản 3 của CSDL; file sao lưu cũ không có thì bỏ qua.
+            a = root.optJSONArray("recurring");
+            for (int i = 0; a != null && i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                com.example.btlandroi.data.entity.Recurring r = new com.example.btlandroi.data.entity.Recurring();
+                r.id = o.getLong("id");
+                r.amount = o.getLong("amount");
+                r.type = o.getInt("type");
+                r.categoryId = o.getLong("categoryId");
+                r.walletId = o.getLong("walletId");
+                r.note = o.isNull("note") ? null : o.getString("note");
+                r.frequency = o.getInt("frequency");
+                r.anchorDay = o.getInt("anchorDay");
+                r.nextDue = o.getLong("nextDue");
+                r.active = o.getBoolean("active");
+                recs.add(r);
+            }
+            a = root.optJSONArray("goals");
+            for (int i = 0; a != null && i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                com.example.btlandroi.data.entity.Goal g = new com.example.btlandroi.data.entity.Goal();
+                g.id = o.getLong("id");
+                g.name = o.getString("name");
+                g.targetAmount = o.getLong("targetAmount");
+                g.savedAmount = o.getLong("savedAmount");
+                goals.add(g);
+            }
         } catch (JSONException e) {
             return R.string.backup_error_invalid;
         }
@@ -162,6 +205,8 @@ public class BackupRepository {
                 for (Wallet w : wallets) db.walletDao().insert(w);
                 for (TransactionEntity t : txs) db.transactionDao().insert(t);
                 for (Budget b : budgets) db.budgetDao().insert(b);
+                for (com.example.btlandroi.data.entity.Recurring r : recs) db.recurringDao().insert(r);
+                for (com.example.btlandroi.data.entity.Goal g : goals) db.goalDao().insert(g);
             });
         } catch (RuntimeException e) {
             return R.string.backup_error_invalid;   // vi phạm khóa ngoại/trùng: transaction đã tự hủy

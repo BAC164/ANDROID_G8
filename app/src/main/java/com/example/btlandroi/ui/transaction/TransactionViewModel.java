@@ -39,7 +39,12 @@ public class TransactionViewModel extends AndroidViewModel {
 
     private final TransactionRepository repo;
     private final MutableLiveData<Period> period = new MutableLiveData<>();
+    /** Toàn bộ giao dịch trong kỳ (chưa lọc). */
     public final LiveData<List<TransactionDetail>> transactions;
+    private final MutableLiveData<TransactionFilter> filter = new MutableLiveData<>(TransactionFilter.NONE);
+    /** Giao dịch trong kỳ sau khi áp bộ lọc: màn hình hiển thị danh sách này. */
+    public final androidx.lifecycle.MediatorLiveData<List<TransactionDetail>> shown =
+            new androidx.lifecycle.MediatorLiveData<>();
 
     /** Bản sao giao dịch vừa xóa, giữ trong bộ nhớ để hoàn tác (T1.10). */
     @Nullable private TransactionEntity lastDeleted;
@@ -51,6 +56,23 @@ public class TransactionViewModel extends AndroidViewModel {
                 PeriodUtils.of(PeriodType.MONTH, System.currentTimeMillis())));
         transactions = Transformations.switchMap(period,
                 p -> repo.getByRange(p.range.from, p.range.to));
+        shown.addSource(transactions, list -> shown.setValue(currentFilter().apply(list)));
+        shown.addSource(filter, f -> shown.setValue(f.apply(transactions.getValue())));
+    }
+
+    @NonNull
+    public TransactionFilter currentFilter() {
+        TransactionFilter f = filter.getValue();
+        return f == null ? TransactionFilter.NONE : f;
+    }
+
+    public void setFilter(@NonNull TransactionFilter f) { filter.setValue(f); }
+
+    /** Danh mục (không gồm hệ thống) và ví để chọn trong hộp thoại lọc; callback ở luồng chính. */
+    public void loadFilterOptions(@NonNull java.util.function.BiConsumer<
+            List<com.example.btlandroi.data.entity.Category>,
+            List<com.example.btlandroi.data.entity.Wallet>> cb) {
+        repo.loadFilterOptions(cb);
     }
 
     public LiveData<Period> getPeriod() { return period; }

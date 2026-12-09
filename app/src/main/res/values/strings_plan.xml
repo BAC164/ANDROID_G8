@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_add">Thêm</string>
+
+    <!-- Giao dịch định kỳ -->
+    <string name="settings_recurring">Giao dịch định kỳ</string>
+    <string name="settings_recurring_desc">Tự ghi khoản lặp lại như tiền nhà, lương</string>
+    <string name="recurring_title">Giao dịch định kỳ</string>
+    <string name="recurring_empty">Chưa có giao dịch định kỳ. Bấm + để thêm khoản lặp lại như tiền nhà hay lương.</string>
+    <string name="recurring_add">Thêm giao dịch định kỳ</string>
+    <string name="recurring_edit">Sửa giao dịch định kỳ</string>
+    <string name="recurring_amount">Số tiền</string>
+    <string name="recurring_category">Danh mục</string>
+    <string name="recurring_wallet">Ví</string>
+    <string name="recurring_frequency">Lặp lại</string>
+    <string name="recurring_next_date">Lần kế tiếp</string>
+    <string name="recurring_note">Ghi chú (không bắt buộc)</string>
+    <string name="recurring_daily">Hằng ngày</string>
+    <string name="recurring_weekly">Hằng tuần</string>
+    <string name="recurring_monthly">Hằng tháng</string>
+    <string name="recurring_saved">Đã lưu giao dịch định kỳ</string>
+    <string name="recurring_deleted">Đã xóa giao dịch định kỳ</string>
+    <string name="recurring_paused">Đang tạm dừng</string>
+    <string name="recurring_next_format">Kế tiếp: %1$s</string>
+    <string name="recurring_more">Tạm dừng / Xóa</string>
+    <string name="recurring_pause">Tạm dừng</string>
+    <string name="recurring_resume">Tiếp tục</string>
+    <string name="recurring_error_amount">Nhập số tiền hợp lệ lớn hơn 0</string>
+    <string name="recurring_error_pick">Chọn danh mục và ví</string>
+    <string name="recurring_error_date">Chọn ngày bắt đầu</string>
+
+    <!-- Mục tiêu tiết kiệm -->
+    <string name="settings_goals">Mục tiêu tiết kiệm</string>
+    <string name="settings_goals_desc">Đặt mục tiêu và theo dõi tiến độ</string>
+    <string name="goal_title">Mục tiêu tiết kiệm</string>
+    <string name="goal_empty">Chưa có mục tiêu. Bấm + để đặt mục tiêu tiết kiệm đầu tiên.</string>
+    <string name="goal_add">Thêm mục tiêu</string>
+    <string name="goal_edit">Sửa mục tiêu</string>
+    <string name="goal_name">Tên mục tiêu</string>
+    <string name="goal_target">Số tiền cần đạt</string>
+    <string name="goal_amount">Số tiền</string>
+    <string name="goal_saved">Đã lưu mục tiêu</string>
+    <string name="goal_deleted">Đã xóa mục tiêu</string>
+    <string name="goal_deposit">Nạp thêm</string>
+    <string name="goal_withdraw">Rút bớt</string>
+    <string name="goal_reached">Đã đạt mục tiêu</string>
+    <string name="goal_progress_format">%1$s / %2$s</string>
+    <string name="goal_error_target">Số tiền cần đạt phải lớn hơn 0</string>
+    <string name="goal_error_saved">Số tiền đã tiết kiệm không hợp lệ</string>
+    <string name="goal_error_delta">Nhập số tiền lớn hơn 0</string>
+    <string name="goal_error_missing">Mục tiêu không còn tồn tại</string>
+    <string name="goal_error_withdraw">Không thể rút nhiều hơn số đã tiết kiệm</string>
+
+    <!-- Lọc giao dịch -->
+    <string name="filter_hint">Tìm theo ghi chú, danh mục, ví</string>
+    <string name="filter_button">Lọc</string>
+    <string name="filter_title">Lọc giao dịch</string>
+    <string name="filter_type_all">Tất cả</string>
+    <string name="filter_category_all">Mọi danh mục</string>
+    <string name="filter_wallet_all">Mọi ví</string>
+    <string name="filter_apply">Áp dụng</string>
+    <string name="filter_clear">Xóa lọc</string>
+    <string name="filter_active_format">Đang lọc: %1$d / %2$d giao dịch</string>
+</resources>

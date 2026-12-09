@@ -1,0 +1,7 @@
+# Script shell phải giữ LF để chạy được trên macOS/Linux; file .bat giữ CRLF.
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary

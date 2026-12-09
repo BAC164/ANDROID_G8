@@ -26,7 +26,10 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled = false
+            minifyEnabled = true        // R8: thu nhỏ và làm rối mã
+            shrinkResources = true
+            // Đồ án học tập: ký bằng khóa debug để cài thử bản release. Bản phát hành thật cần khóa riêng.
+            signingConfig = signingConfigs.debug
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -83,6 +86,8 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.3.0'
     androidTestImplementation 'androidx.test:core:1.7.0'
     androidTestImplementation 'androidx.test:runner:1.7.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-contrib:3.7.0'
     androidTestImplementation 'androidx.arch.core:core-testing:2.2.0'
     androidTestImplementation "androidx.room:room-testing:$room_version"
     androidTestImplementation "androidx.navigation:navigation-testing:$nav_version"

@@ -133,7 +133,12 @@ public class SettingsFragment extends Fragment {
         AppExecutors.diskIO().execute(() -> {
             String json = null;
             try (java.io.InputStream in = app.getContentResolver().openInputStream(uri)) {
-                if (in != null) json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                if (in != null) {
+                    java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+                    byte[] chunk = new byte[8192];
+                    for (int n; (n = in.read(chunk)) > 0; ) buf.write(chunk, 0, n);   // readAllBytes cần API 33
+                    json = buf.toString("UTF-8");
+                }
             } catch (java.io.IOException | RuntimeException ignored) { }
             new BackupRepository(app).restore(json,
                     err -> say(err == 0 ? R.string.backup_restored : err));

@@ -1,0 +1,58 @@
+package com.example.btlandroi.data.dao;
+
+import androidx.lifecycle.LiveData;
+import androidx.room.Dao;
+import androidx.room.Delete;
+import androidx.room.Insert;
+import androidx.room.Query;
+import androidx.room.Update;
+
+import com.example.btlandroi.data.entity.TransactionEntity;
+import com.example.btlandroi.data.model.TransactionDetail;
+
+import java.util.List;
+
+/**
+ * Thao tác trên bảng transactions. Chủ sở hữu: TV1.
+ *
+ * Hàm trả LiveData: Room tự chạy ở luồng nền. Hàm còn lại (insert/update/delete, *Sync):
+ * CHỈ gọi từ luồng nền (AppExecutors.diskIO()) hoặc trong test, gọi ở luồng chính Room sẽ ném lỗi.
+ */
+@Dao
+public interface TransactionDao {
+
+    String DETAIL_SELECT = "SELECT t.*, c.name AS categoryName, c.iconName AS categoryIcon, " +
+            "c.colorCode AS categoryColor, w.name AS walletName " +
+            "FROM transactions t " +
+            "JOIN categories c ON t.categoryId = c.id " +
+            "JOIN wallets w ON t.walletId = w.id ";
+
+    @Insert
+    long insert(TransactionEntity t);
+
+    @Update
+    int update(TransactionEntity t);
+
+    @Delete
+    int delete(TransactionEntity t);
+
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    LiveData<TransactionEntity> getById(long id);
+
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    TransactionEntity getByIdSync(long id);
+
+    /** Giao dịch trong khoảng đóng [from, to], mới nhất trước (hợp đồng A.4). */
+    @Query(DETAIL_SELECT +
+            "WHERE t.date BETWEEN :from AND :to " +
+            "ORDER BY t.date DESC, t.id DESC")
+    LiveData<List<TransactionDetail>> getByRange(long from, long to);
+
+    @Query(DETAIL_SELECT +
+            "WHERE t.date BETWEEN :from AND :to " +
+            "ORDER BY t.date DESC, t.id DESC")
+    List<TransactionDetail> getByRangeSync(long from, long to);
+
+    @Query("SELECT COUNT(*) FROM transactions")
+    int countSync();
+}

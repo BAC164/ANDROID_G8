@@ -1,0 +1,39 @@
+package com.example.btlandroi.data.model;
+
+import androidx.annotation.Nullable;
+import androidx.room.Embedded;
+
+import com.example.btlandroi.data.entity.TransactionEntity;
+
+import java.util.Objects;
+
+/**
+ * Giao dịch kèm thông tin hiển thị lấy bằng JOIN (hợp đồng A.2). Chủ sở hữu: TV1.
+ * Dùng bởi: danh sách giao dịch (TV1), Dashboard và Tìm kiếm (TV3).
+ *
+ * Câu SQL trả về lớp này phải chọn "t.*" và đặt alias đúng tên các trường bên dưới.
+ */
+public class TransactionDetail {
+
+    @Embedded
+    public TransactionEntity transaction;
+
+    public String categoryName;
+    @Nullable
+    public String categoryIcon;
+    public int categoryColor;
+    public String walletName;
+
+    /** So sánh nội dung, dùng cho DiffUtil của TransactionAdapter. */
+    public boolean sameContentAs(TransactionDetail o) {
+        if (o == null) return false;
+        TransactionEntity a = transaction, b = o.transaction;
+        return a.id == b.id && a.amount == b.amount && a.type == b.type
+                && a.categoryId == b.categoryId && a.walletId == b.walletId && a.date == b.date
+                && Objects.equals(a.note, b.note)
+                && Objects.equals(categoryName, o.categoryName)
+                && Objects.equals(categoryIcon, o.categoryIcon)
+                && categoryColor == o.categoryColor
+                && Objects.equals(walletName, o.walletName);
+    }
+}

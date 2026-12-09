@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Thanh tab dưới. Chủ sở hữu: TV1.
+    id mỗi mục PHẢI TRÙNG id destination trong các nav graph để NavigationUI tự điều hướng.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@id/homeFragment"
+        android:icon="@drawable/ic_nav_home"
+        android:title="@string/nav_home" />
+    <item
+        android:id="@id/transactionListFragment"
+        android:icon="@drawable/ic_nav_transactions"
+        android:title="@string/nav_transactions" />
+    <item
+        android:id="@id/statsFragment"
+        android:icon="@drawable/ic_nav_stats"
+        android:title="@string/nav_stats" />
+    <item
+        android:id="@id/budgetFragment"
+        android:icon="@drawable/ic_nav_budget"
+        android:title="@string/nav_budget" />
+    <item
+        android:id="@id/settingsFragment"
+        android:icon="@drawable/ic_nav_settings"
+        android:title="@string/nav_settings" />
+</menu>

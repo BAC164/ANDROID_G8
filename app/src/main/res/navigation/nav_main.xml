@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Graph gốc. Chủ sở hữu: TV1.
+    Chỉ <include> graph con của từng thành viên; mỗi người tự sửa graph con của mình.
+    Màn mở đầu là Tổng quan (homeFragment, nằm trong nav_stats của TV3).
+-->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_main"
+    app:startDestination="@id/nav_stats_graph">
+
+    <include app:graph="@navigation/nav_stats" />            <!-- TV3 -->
+    <include app:graph="@navigation/nav_transaction" />      <!-- TV1 -->
+    <include app:graph="@navigation/nav_budget" />           <!-- TV4 -->
+    <include app:graph="@navigation/nav_category_wallet" />  <!-- TV2 -->
+</navigation>

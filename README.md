@@ -1,0 +1,84 @@
+# Quản lý chi tiêu (Android, Java)
+
+Bài tập lớn môn Phát triển ứng dụng trên thiết bị di động. Ứng dụng chạy offline, lưu dữ liệu bằng Room.
+Kiến trúc MVVM: `ui → viewmodel → repository → dao → entity`.
+
+## 1. Build và chạy
+
+| Yêu cầu | Phiên bản |
+|---|---|
+| Android Studio | Bản mới nhất (đã thử với AGP 9.5.3, Gradle 9.6.0) |
+| JDK cho Gradle | JBR đi kèm Android Studio (Settings → Build Tools → Gradle → Gradle JDK) |
+| Android SDK | Platform 37 (compileSdk), minSdk 24 |
+
+```bash
+./gradlew assembleDebug                # build APK debug
+./gradlew testDebugUnitTest            # unit test JUnit (không cần emulator)
+./gradlew connectedDebugAndroidTest    # test DAO trên Room in-memory (cần emulator)
+```
+
+Mở thư mục gốc trong Android Studio (File → Open), chờ Gradle sync, rồi bấm Run.
+`local.properties` (đường dẫn SDK) do Android Studio tự tạo, không commit file này.
+
+Bản debug: nhấn giữ chữ "Tổng quan" để sinh 2000 giao dịch mẫu (TV3, T3.10).
+
+## 2. Cấu trúc và người sở hữu
+
+```
+app/src/main/java/com/example/btlandroi/
+├── ExpenseApp, MainActivity                       TV1
+├── data/
+│   ├── entity/   Wallet, Category, TransactionEntity, Budget         TV1
+│   ├── model/    TransactionDetail (TV1), CategoryTotal, MonthTotal (TV3)
+│   ├── dao/      TransactionDao (TV1), CategoryDao, WalletDao (TV2), StatsDao (TV3), BudgetDao (TV4)
+│   ├── db/       AppDatabase (TV1), DefaultData (TV2)
+│   └── repository/ TransactionRepository (TV1), StatsRepository (TV3)
+├── ui/
+│   ├── transaction/  TV1        home/, stats/, search/  TV3
+│   ├── settings/     TV2        budget/                 TV4
+├── notification/ BudgetChecker  TV4
+└── util/  Constants, AppExecutors (TV1), CurrencyFormatter (TV4), PeriodUtils, CsvExporter, StatsMath (TV3)
+```
+
+Tài nguyên: mỗi người một file `strings_*.xml` và một nav graph con (`nav_transaction` của TV1,
+`nav_stats` của TV3, `nav_budget` của TV4, `nav_category_wallet` của TV2). `nav_main.xml` chỉ `<include>` các graph con.
+
+### File KHUNG / STUB do TV1 tạo sẵn, chủ sở hữu thật sẽ viết tiếp
+
+| File | Chủ thật | Giữ nguyên |
+|---|---|---|
+| `CategoryDao`, `WalletDao` | TV2 | `long insert(...)` |
+| `DefaultData` | TV2 | `static void seed(AppDatabase)` |
+| `ui/settings/SettingsFragment`, `nav_category_wallet.xml` | TV2 | id `settingsFragment` |
+| `values/themes.xml`, `colors.xml`, `values-night/colors.xml`, `drawable/ic_nav_*`, `ic_launcher` | TV2 | Theme gốc **Material3**, tên màu `income`, `expense` |
+| `BudgetDao`, `ui/budget/BudgetFragment`, `nav_budget.xml` | TV4 | id `budgetFragment` |
+| `BudgetChecker` | TV4 | `static void checkAfterSave(Context, TransactionEntity)` |
+| `CurrencyFormatter` | TV4 | `static String format(long)` → `"1.250.000 ₫"` |
+
+## 3. Quy ước chung (hợp đồng A.1 – A.4)
+
+- `Constants.TYPE_EXPENSE = 0`, `Constants.TYPE_INCOME = 1`. Tiền là `long` (đồng), ngày là `long` (epoch ms).
+- `Category.isSystem = true` cho danh mục "Chuyển khoản". Truy vấn thống kê và ngân sách phải có `c.isSystem = 0`.
+- `colorCode` là `int` ARGB **có alpha** (ví dụ `0xFFFF7043`).
+- Số dư ví không lưu, luôn tính động: `initialBalance + Σ thu − Σ chi`.
+- Xóa danh mục/ví còn giao dịch bị CSDL từ chối (`onDelete = RESTRICT`).
+- Đổi cột Entity sau tag `v0.1-foundation`: tăng `version` trong `AppDatabase`, viết Migration, báo cả nhóm.
+  Schema được xuất ra `app/schemas/` và commit cùng code.
+
+## 4. Thêm DAO / Repository mới
+
+1. Viết truy vấn trong DAO **của mình** (được phép đọc bảng của người khác bằng `@Query`).
+   Không cần sửa `AppDatabase`: mọi getter DAO đã khai báo sẵn.
+2. Hàm đọc trả `LiveData<...>` (Room tự chạy ở luồng nền). Hàm ghi và hàm `*Sync` chỉ gọi trong
+   `AppExecutors.diskIO().execute(...)`. Mẫu: `TransactionRepository`.
+3. Fragment không gọi DAO trực tiếp: `Fragment → ViewModel → Repository → DAO`.
+4. Viết test DAO trong `app/src/androidTest/` với `AppDatabase.inMemory(context)` (mẫu: `TransactionDaoTest`).
+
+Bản debug bật StrictMode: thao tác đĩa trên luồng chính được ghi vào Logcat với thẻ `StrictMode`.
+
+## 5. Quy trình Git
+
+- Mỗi tính năng một nhánh `feature/...`, mở Pull Request, cần 1 người review.
+- Commit nhỏ, tiền tố `feat:`, `fix:`, `docs:`, `test:`.
+- Chỉ sửa file của mình. Cần sửa file dùng chung (`build.gradle`, `AndroidManifest.xml`, `nav_main.xml`,
+  `menu_bottom_nav.xml`, Entity) thì mở PR nhỏ gắn nhãn `shared-file` và báo nhóm trưởng.

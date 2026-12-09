@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    THEME TẠM do TV1 tạo ở Sprint 0 để app chạy được. Chủ sở hữu THẬT: TV2 (T2.2, design system).
+    Bắt buộc giữ nền Material3 (Theme.Material3.*): layout của TV3 dùng Widget.Material3.* và
+    ?attr/textAppearanceTitleMedium..., theme khác sẽ crash khi mở màn hình.
+    Giữ NoActionBar: mỗi màn hình tự vẽ tiêu đề.
+-->
+<resources>
+    <style name="Theme.ExpenseManager" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary</item>
+    </style>
+</resources>

@@ -1,0 +1,35 @@
+package com.example.btlandroi;
+
+import android.app.Application;
+import android.os.StrictMode;
+
+/**
+ * Lớp Application của app. Chủ sở hữu: TV1.
+ * TV2 được thêm 1 dòng áp dụng chế độ sáng/tối khi khởi động (T2.10) qua PR nhỏ.
+ */
+public class ExpenseApp extends Application {
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        if (BuildConfig.DEBUG) enableStrictMode();
+    }
+
+    /**
+     * Bản debug: ghi log (Logcat, thẻ "StrictMode") mỗi khi có thao tác đĩa/mạng trên luồng chính.
+     * Dùng để kiểm tra tiêu chí T1.6 "không ghi CSDL trên main thread".
+     */
+    private void enableStrictMode() {
+        StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder()
+                .detectDiskReads()
+                .detectDiskWrites()
+                .detectNetwork()
+                .penaltyLog()
+                .build());
+        StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
+                .detectLeakedClosableObjects()
+                .detectLeakedSqlLiteObjects()
+                .penaltyLog()
+                .build());
+    }
+}

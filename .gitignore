@@ -1,0 +1,24 @@
+# Gradle / build
+.gradle/
+build/
+/app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Máy cá nhân
+local.properties
+*.keystore
+!debug.keystore
+
+# Android Studio / IntelliJ
+*.iml
+.idea/*
+!.idea/codeStyles/
+.navigation/
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db

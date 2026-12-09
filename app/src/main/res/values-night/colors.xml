@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màu cho nền tối (Sprint 0). Chủ sở hữu THẬT: TV2. -->
+<resources>
+    <color name="brand_primary">#4DB6AC</color>
+    <color name="income">#66BB6A</color>
+    <color name="expense">#EF5350</color>
+</resources>

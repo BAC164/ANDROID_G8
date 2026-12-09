@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi dùng chung. Chủ sở hữu: TV1. Mỗi thành viên có file strings_*.xml riêng. -->
+<resources>
+    <string name="app_name">Quản lý chi tiêu</string>
+
+    <!-- Thanh tab -->
+    <string name="nav_home">Tổng quan</string>
+    <string name="nav_transactions">Giao dịch</string>
+    <string name="nav_stats">Thống kê</string>
+    <string name="nav_budget">Ngân sách</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <string name="common_in_progress">Màn hình đang được phát triển</string>
+</resources>

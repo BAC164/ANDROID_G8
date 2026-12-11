@@ -30,6 +30,7 @@ import java.util.List;
 public class TransferFragment extends Fragment {
 
     private FragmentTransferBinding binding;
+    private AmountInput.Watcher amountWatcher, inWatcher;
     private WalletViewModel vm;
     private List<WalletWithBalance> wallets = new ArrayList<>();
     /** Lưu theo id (không theo vị trí) để đổi danh sách ví hoặc xoay màn hình không chọn nhầm. */
@@ -52,11 +53,15 @@ public class TransferFragment extends Fragment {
         }
         binding.toolbar.setNavigationOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigateUp());
-        AmountInput.attach(binding.etAmount);
+        amountWatcher = AmountInput.attach(binding.etAmount);
+        inWatcher = AmountInput.attach(binding.etAmountIn);
         binding.etAmount.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
-            @Override public void afterTextChanged(android.text.Editable e) { binding.tilAmount.setError(null); }
+            @Override public void afterTextChanged(android.text.Editable e) {
+                binding.tilAmount.setError(null);
+                suggestReceived();
+            }
         });
 
         vm.wallets.observe(getViewLifecycleOwner(), list -> {
@@ -85,10 +90,12 @@ public class TransferFragment extends Fragment {
             fromId = wallets.get(pos).wallet.id;
             binding.tilFrom.setError(null);
             showAvailable();
+            applyCurrencies();
         });
         binding.actTo.setOnItemClickListener((p, v, pos, id) -> {
             toId = wallets.get(pos).wallet.id;
             binding.tilTo.setError(null);
+            applyCurrencies();
         });
 
         // Giữ lựa chọn cũ nếu ví còn tồn tại.
@@ -98,6 +105,37 @@ public class TransferFragment extends Fragment {
         binding.actFrom.setText(f == null ? "" : f.wallet.name, false);
         binding.actTo.setText(t == null ? "" : t.wallet.name, false);
         showAvailable();
+        applyCurrencies();
+    }
+
+    /** Ký hiệu, số chữ số lẻ theo ví nguồn; hai ví khác loại tiền thì hiện ô "Số tiền nhận". */
+    private void applyCurrencies() {
+        WalletWithBalance f = find(fromId), t = find(toId);
+        String fc = f == null ? null : f.wallet.currency;
+        amountWatcher.setDecimals(f == null ? 0 : f.wallet.decimals);
+        binding.tilAmount.setSuffixText(com.example.btlandroi.util.Currencies.symbol(fc));
+        boolean differ = f != null && t != null && !com.example.btlandroi.util.Currencies.same(fc, t.wallet.currency);
+        binding.tilAmountIn.setVisibility(differ ? View.VISIBLE : View.GONE);
+        if (differ) {
+            inWatcher.setDecimals(t.wallet.decimals);
+            binding.tilAmountIn.setSuffixText(com.example.btlandroi.util.Currencies.symbol(t.wallet.currency));
+            suggestReceived();
+        }
+    }
+
+    /** Gợi ý số tiền nhận theo tỷ giá đang lưu của hai ví (người dùng sửa theo tỷ giá thật). */
+    private void suggestReceived() {
+        if (binding == null || binding.tilAmountIn.getVisibility() != View.VISIBLE) return;
+        WalletWithBalance f = find(fromId), t = find(toId);
+        Long amount = f == null ? null : AmountInput.parse(binding.etAmount.getText(), f.wallet.decimals);
+        if (f == null || t == null || amount == null || amount <= 0) {
+            binding.tilAmountIn.setHelperText(null);
+            return;
+        }
+        long vnd = com.example.btlandroi.util.Currencies.toVnd(amount, f.wallet.decimals, f.wallet.rateToVnd);
+        long suggested = Math.round(vnd * Math.pow(10, t.wallet.decimals) / t.wallet.rateToVnd);
+        binding.tilAmountIn.setHelperText(getString(R.string.transfer_amount_in_hint,
+                CurrencyFormatter.format(suggested, t.wallet.currency)));
     }
 
     @Nullable
@@ -109,12 +147,22 @@ public class TransferFragment extends Fragment {
     private void showAvailable() {
         WalletWithBalance f = find(fromId);
         binding.tvAvailable.setText(f == null ? "" :
-                getString(R.string.transfer_available, CurrencyFormatter.format(f.balance)));
+                getString(R.string.transfer_available, CurrencyFormatter.format(f.balance, f.wallet.currency)));
     }
 
     private void submit() {
         WalletWithBalance from = find(fromId), to = find(toId);
-        Long amount = AmountInput.parse(binding.etAmount.getText());
+        Long amount = AmountInput.parse(binding.etAmount.getText(), from == null ? 0 : from.wallet.decimals);
+        long amountIn = -1;
+        binding.tilAmountIn.setError(null);
+        if (from != null && to != null && !com.example.btlandroi.util.Currencies.same(from.wallet.currency, to.wallet.currency)) {
+            Long in = AmountInput.parse(binding.etAmountIn.getText(), to.wallet.decimals);
+            if (in == null || in <= 0) {
+                binding.tilAmountIn.setError(getString(R.string.transfer_error_received));
+                return;
+            }
+            amountIn = in;
+        }
         int err = TransferRules.validate(fromId, toId, amount, from == null ? 0 : from.balance);
         binding.tilFrom.setError(null);
         binding.tilTo.setError(null);
@@ -128,14 +176,16 @@ public class TransferFragment extends Fragment {
         }
         binding.btnTransfer.setEnabled(false);
         String fromName = from.wallet.name, toName = to.wallet.name;
-        vm.transfer(fromId, toId, amount, System.currentTimeMillis(),
+        String fromCur = from.wallet.currency;
+        vm.transfer(fromId, toId, amount, amountIn, System.currentTimeMillis(),
                 getString(R.string.transfer_note_out, toName), getString(R.string.transfer_note_in, fromName),
                 result -> {
                     if (binding == null) return;
                     if (result == 0) {
                         Snackbar.make(binding.getRoot(), getString(R.string.transfer_done,
-                                CurrencyFormatter.format(amount), fromName, toName), Snackbar.LENGTH_SHORT).show();
+                                CurrencyFormatter.format(amount, fromCur), fromName, toName), Snackbar.LENGTH_SHORT).show();
                         binding.etAmount.setText("");
+                        binding.etAmountIn.setText("");
                     } else {
                         binding.tilAmount.setError(getString(result));
                     }

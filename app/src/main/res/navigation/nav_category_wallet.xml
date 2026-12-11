@@ -32,6 +32,12 @@
         <action
             android:id="@+id/action_settings_to_goals"
             app:destination="@id/goalListFragment" />
+        <action
+            android:id="@+id/action_settings_to_tags"
+            app:destination="@id/tagListFragment" />
+        <action
+            android:id="@+id/action_settings_to_debts"
+            app:destination="@id/debtListFragment" />
     </fragment>
 
     <fragment
@@ -69,5 +75,17 @@
         android:id="@+id/goalListFragment"
         android:name="com.example.btlandroi.ui.goal.GoalListFragment"
         android:label="@string/goal_title"
+        tools:layout="@layout/fragment_simple_list" />
+
+    <fragment
+        android:id="@+id/tagListFragment"
+        android:name="com.example.btlandroi.ui.tag.TagListFragment"
+        android:label="@string/tag_title"
+        tools:layout="@layout/fragment_simple_list" />
+
+    <fragment
+        android:id="@+id/debtListFragment"
+        android:name="com.example.btlandroi.ui.debt.DebtListFragment"
+        android:label="@string/debt_title"
         tools:layout="@layout/fragment_simple_list" />
 </navigation>

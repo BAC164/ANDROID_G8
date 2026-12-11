@@ -28,11 +28,8 @@ public class WalletViewModel extends AndroidViewModel {
         super(app);
         repo = new WalletRepository(app);
         wallets = repo.getAllWithBalance();
-        total = Transformations.map(wallets, list -> {
-            long sum = 0;
-            if (list != null) for (WalletWithBalance w : list) sum += w.balance;
-            return sum;
-        });
+        // Quy VND (v4): cùng công thức với Tổng quan, không cộng thẳng số dư USD với VND.
+        total = com.example.btlandroi.data.db.AppDatabase.getInstance(app).statsDao().totalBalance();
     }
 
     public void save(@NonNull Wallet w, @NonNull WalletRepository.Callback cb) { repo.save(w, cb); }
@@ -47,8 +44,8 @@ public class WalletViewModel extends AndroidViewModel {
         repo.delete(w, moveToId, cb);
     }
 
-    public void transfer(long fromId, long toId, long amount, long date, String noteOut, String noteIn,
+    public void transfer(long fromId, long toId, long amount, long amountIn, long date, String noteOut, String noteIn,
                          @NonNull WalletRepository.Callback cb) {
-        repo.transfer(fromId, toId, amount, date, noteOut, noteIn, cb);
+        repo.transfer(fromId, toId, amount, amountIn, date, noteOut, noteIn, cb);
     }
 }

@@ -7,18 +7,29 @@ import android.widget.EditText;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.android.material.textfield.TextInputLayout;
+
 /**
- * Ô nhập số tiền có dấu chấm phân cách hàng nghìn khi gõ (T1.9). Chủ sở hữu: TV1.
+ * Ô nhập số tiền có dấu chấm phân cách hàng nghìn khi gõ (T1.9) và máy tính (50k+35k, 1,5tr).
+ * Chủ sở hữu: TV1.
  *
- * Phần xử lý chuỗi là hàm tĩnh thuần Java (AmountInputTest). Watcher tự định dạng lại ô nhập
- * và dùng cờ {@code selfChange} để không rơi vào vòng lặp vô hạn
- * (setText bên trong afterTextChanged lại kích hoạt afterTextChanged).
+ * Phần xử lý chuỗi là hàm tĩnh thuần Java (AmountInputTest, AmountExpressionTest). Watcher tự định
+ * dạng lại ô nhập khi nội dung chỉ là một con số; khi có phép tính hoặc hậu tố thì để nguyên cho
+ * người dùng gõ tiếp, và tính ra kết quả khi rời ô (hoặc bấm "=").
+ * Cờ {@code selfChange} tránh vòng lặp vô hạn (setText trong afterTextChanged lại gọi afterTextChanged).
  *
- * Giới hạn 15 chữ số (tối đa 999.999.999.999.999 đồng) nên không bao giờ tràn kiểu long.
+ * {@code decimals}: số chữ số thập phân của loại tiền (VND = 0, USD = 2). Số tiền luôn là long theo
+ * đơn vị nhỏ nhất (đồng, cent). Giới hạn 15 chữ số nên không bao giờ tràn kiểu long.
  */
 public final class AmountInput {
 
     public static final int MAX_DIGITS = 15;
+
+    /** parse() trả giá trị này khi biểu thức sai cú pháp (ví dụ "5++"). */
+    public static final long INVALID = -2L;
+
+    /** Ký tự gõ được: chữ số, dấu tách, phép tính, ngoặc và chữ của hậu tố k/tr/m/ty/b. */
+    private static final String ACCEPTED = "0123456789.,+-−*/x×÷:() kKmMtTrRyYbB";
 
     private AmountInput() { }
 
@@ -49,22 +60,49 @@ public final class AmountInput {
         return b.toString();
     }
 
-    /** "1.250.000" → 1250000; rỗng → null; quá MAX_DIGITS chữ số → -1 (không hợp lệ). */
+    /** Tiền VND: xem {@link #parse(CharSequence, int)}. */
     @Nullable
     public static Long parse(@Nullable CharSequence s) {
-        String d = digitsOnly(s);
-        if (d.isEmpty()) {
-            // Người dùng gõ toàn số 0: coi là 0 để báo lỗi "phải lớn hơn 0" thay vì "bắt buộc nhập".
-            return s != null && s.toString().indexOf('0') >= 0 ? 0L : null;
-        }
-        if (d.length() > MAX_DIGITS) return -1L;
-        return Long.parseLong(d);
+        return parse(s, 0);
     }
 
-    /** Số tiền → chuỗi hiển thị trong ô nhập (không có ký hiệu ₫). */
+    /**
+     * Số hoặc biểu thức → số tiền theo đơn vị nhỏ nhất.
+     * Rỗng → null; ≤ 0 → 0; quá 15 chữ số → -1; sai cú pháp → {@link #INVALID}.
+     */
+    @Nullable
+    public static Long parse(@Nullable CharSequence s, int decimals) {
+        AmountExpression.Result r = AmountExpression.eval(s, decimals);
+        switch (r.status) {
+            case EMPTY: return null;
+            case OK: return r.value;
+            case NOT_POSITIVE: return 0L;
+            case TOO_LARGE: return -1L;
+            default: return INVALID;
+        }
+    }
+
+    /** Số tiền VND → chuỗi hiển thị trong ô nhập (không có ký hiệu ₫). */
     @NonNull
     public static String format(long amount) {
-        return amount <= 0 ? "" : group(Long.toString(amount));
+        return format(amount, 0);
+    }
+
+    /** 1250 với decimals = 2 → "12,50"; 1250000 với decimals = 0 → "1.250.000"; ≤ 0 → "". */
+    @NonNull
+    public static String format(long amount, int decimals) {
+        if (amount <= 0) return "";
+        if (decimals <= 0) return group(Long.toString(amount));
+        long factor = pow10(decimals);
+        long whole = amount / factor, frac = amount % factor;
+        String fracText = String.format(java.util.Locale.ROOT, "%0" + decimals + "d", frac);
+        return (whole == 0 ? "0" : group(Long.toString(whole))) + "," + fracText;
+    }
+
+    static long pow10(int n) {
+        long f = 1;
+        for (int i = 0; i < n; i++) f *= 10;
+        return f;
     }
 
     /** Vị trí con trỏ sau khi định dạng: đứng sau đúng {@code digitsBefore} chữ số. */
@@ -78,33 +116,119 @@ public final class AmountInput {
     }
 
     /**
-     * Cấu hình một ô nhập tiền: bàn phím số, cho phép dấu '.' do Watcher chèn, tự định dạng 1.250.000.
-     * (android:inputType="number" trong XML sẽ chặn dấu '.', nên phải gọi hàm này thay vì chỉ gắn Watcher.)
+     * Định dạng lại một con số đang gõ: "1250000" → "1.250.000", với decimals = 2: "1250,5" → "1.250,5".
+     * Trả null nếu chuỗi không chỉ là một con số (đang gõ biểu thức): khi đó giữ nguyên.
      */
-    public static void attach(@NonNull EditText editText) {
-        editText.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789."));
-        editText.setRawInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        editText.addTextChangedListener(new Watcher(editText));
+    @Nullable
+    static String reformatPlain(@NonNull String raw, int decimals) {
+        if (AmountExpression.isExpression(raw)) return null;
+        int comma = raw.indexOf(',');
+        if (comma >= 0 && decimals <= 0) return null;          // "1,5" trước khi gõ "tr": để nguyên
+        if (comma >= 0 && comma != raw.lastIndexOf(',')) return null;
+        String intPart = comma >= 0 ? raw.substring(0, comma) : raw;
+        String digits = digitsOnly(intPart);
+        if (digits.length() > MAX_DIGITS) digits = digits.substring(0, MAX_DIGITS);
+        if (comma < 0) return group(digits);
+        String frac = raw.substring(comma + 1).replace(".", "");
+        if (frac.length() > decimals) frac = frac.substring(0, decimals);
+        return (digits.isEmpty() ? "0" : group(digits)) + "," + frac;
     }
 
-    /** Gắn vào ô nhập: {@code editText.addTextChangedListener(new AmountInput.Watcher(editText))}. */
+    /** Điền sẵn số tiền vào ô và đặt con trỏ ở CUỐI (để xóa lùi hoặc gõ tiếp được ngay). */
+    public static void setAmount(@NonNull EditText editText, long amount, int decimals) {
+        String text = format(amount, decimals);
+        editText.setText(text);
+        editText.setSelection(text.length());
+    }
+
+    /** Ô tiền VND. */
+    @NonNull
+    public static Watcher attach(@NonNull EditText editText) {
+        return attach(editText, 0);
+    }
+
+    /**
+     * Cấu hình một ô nhập tiền: bàn phím điện thoại (có sẵn số, + - * / ( ) , .), tự định dạng,
+     * và tính kết quả khi rời ô. Gọi hàm này thay vì đặt android:inputType="number" trong XML
+     * (inputType number chặn dấu '.' và các phép tính).
+     */
+    @NonNull
+    public static Watcher attach(@NonNull EditText editText, int decimals) {
+        editText.setKeyListener(android.text.method.DigitsKeyListener.getInstance(ACCEPTED));
+        editText.setRawInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        Watcher w = new Watcher(editText);
+        w.setDecimals(decimals);
+        editText.addTextChangedListener(w);
+        editText.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus) w.evaluateNow();
+        });
+        return w;
+    }
+
+    /**
+     * Hiện kết quả tạm tính dưới ô ("= 85.000") khi đang gõ biểu thức. Ô đã có helperText cố định
+     * thì truyền nó vào {@code defaultHelper} để hiện lại khi không có biểu thức.
+     */
+    public static void showPreview(@NonNull TextInputLayout til, @NonNull Watcher w,
+                                   @Nullable CharSequence defaultHelper) {
+        w.preview = (text, result) -> {
+            if (result.ok() && !format(result.value, w.decimals).contentEquals(text)) {
+                til.setHelperText("= " + format(result.value, w.decimals));
+            } else {
+                til.setHelperText(defaultHelper);
+            }
+        };
+    }
+
+    interface Preview {
+        void show(@NonNull CharSequence text, @NonNull AmountExpression.Result result);
+    }
+
+    /** Gắn vào ô nhập: thường dùng qua {@link #attach(EditText, int)}. */
     public static final class Watcher implements TextWatcher {
         private final EditText editText;
         private boolean selfChange;
+        private int decimals;
+        @Nullable Preview preview;
         /** Vị trí dấu chấm vừa bị xóa bằng phím xóa lùi; -1 nếu không có. */
         private int deletedSeparatorAt = -1;
+        /**
+         * Người dùng TỰ gõ dấu '.' (ví dụ "1.5" để gõ tiếp "tr"): không định dạng lại nữa, nếu không
+         * "1.5" sẽ thành "15". Dấu chấm do Watcher chèn (phân cách nghìn) không bật cờ này.
+         */
+        private boolean userDot;
 
         public Watcher(@NonNull EditText editText) { this.editText = editText; }
+
+        public void setDecimals(int decimals) { this.decimals = Math.max(0, decimals); }
+
+        public int getDecimals() { return decimals; }
+
+        /** Thay biểu thức bằng kết quả (khi rời ô hoặc bấm "="). Sai cú pháp thì để nguyên. */
+        public void evaluateNow() {
+            CharSequence s = editText.getText();
+            AmountExpression.Result r = AmountExpression.eval(s, decimals);
+            if (!r.ok()) return;
+            String text = format(r.value, decimals);
+            if (text.contentEquals(s)) return;
+            userDot = false;
+            editText.setText(text);
+            editText.setSelection(text.length());
+        }
 
         @Override
         public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             // Xóa lùi đúng vào dấu chấm: nếu không xử lý, định dạng lại sẽ chèn dấu chấm về chỗ cũ
             // và người dùng thấy như phím xóa không có tác dụng.
             deletedSeparatorAt = (!selfChange && count == 1 && after == 0 && start < s.length()
-                    && s.charAt(start) == '.') ? start : -1;
+                    && s.charAt(start) == '.' && !userDot && !AmountExpression.isExpression(s)) ? start : -1;
         }
 
-        @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            if (selfChange) return;
+            if (count == 1 && before == 0 && start < s.length() && s.charAt(start) == '.') userDot = true;
+        }
 
         @Override
         public void afterTextChanged(Editable s) {
@@ -118,19 +242,23 @@ public final class AmountInput {
                 cursor = deletedSeparatorAt - 1;
             }
             deletedSeparatorAt = -1;
-            // Số chữ số có nghĩa đứng trước con trỏ (bỏ số 0 ở đầu giống digitsOnly).
-            String digitsBeforeCursor = digitsOnly(raw.substring(0, Math.min(cursor, raw.length())));
 
-            String digits = digitsOnly(raw);
-            if (digits.length() > MAX_DIGITS) digits = digits.substring(0, MAX_DIGITS);
-            String formatted = group(digits);
-            if (formatted.contentEquals(s)) return;
-
-            selfChange = true;
-            s.replace(0, s.length(), formatted);
-            selfChange = false;
-            int pos = cursorAfterDigits(formatted, Math.min(digitsBeforeCursor.length(), digits.length()));
-            editText.setSelection(Math.min(pos, editText.length()));
+            if (raw.indexOf('.') < 0) userDot = false;
+            String formatted = userDot ? null : reformatPlain(raw, decimals);
+            if (formatted != null && !formatted.contentEquals(s)) {
+                // Số chữ số đứng trước con trỏ (bỏ số 0 ở đầu giống digitsOnly).
+                String before = raw.substring(0, Math.min(cursor, raw.length()));
+                int digitsBefore = digitsOnly(before).length();
+                boolean afterComma = before.indexOf(',') >= 0;
+                selfChange = true;
+                s.replace(0, s.length(), formatted);
+                selfChange = false;
+                int pos = afterComma
+                        ? Math.min(formatted.length(), formatted.indexOf(',') + 1 + (before.length() - before.indexOf(',') - 1))
+                        : cursorAfterDigits(formatted, digitsBefore);
+                editText.setSelection(Math.max(0, Math.min(pos, editText.length())));
+            }
+            if (preview != null) preview.show(s, AmountExpression.eval(s, decimals));
         }
     }
 }

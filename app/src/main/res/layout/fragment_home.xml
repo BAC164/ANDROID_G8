@@ -200,6 +200,41 @@
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Giao dịch gần đây -->
+        <!-- Thêm nhanh bằng mẫu giao dịch, sắp theo thói quen quanh giờ hiện tại (v4) -->
+        <TextView
+            android:id="@+id/tvQuickTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="16dp"
+            android:text="@string/template_quick_title"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+        <HorizontalScrollView
+            android:id="@+id/scrollTemplates"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:paddingHorizontal="12dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipsTemplates"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true" />
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/tvQuickEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="4dp"
+            android:text="@string/template_quick_empty"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

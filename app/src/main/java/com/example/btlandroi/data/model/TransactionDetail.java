@@ -25,6 +25,9 @@ public class TransactionDetail {
     /** true: giao dịch chuyển khoản giữa ví (danh mục hệ thống), không sửa/xóa trực tiếp được. */
     public boolean categoryIsSystem;
     public String walletName;
+    /** Loại tiền của ví (v4); câu SQL cũ không chọn cột này thì mặc định VND. */
+    @Nullable
+    public String walletCurrency;
 
     /** So sánh nội dung, dùng cho DiffUtil của TransactionAdapter. */
     public boolean sameContentAs(TransactionDetail o) {
@@ -37,6 +40,8 @@ public class TransactionDetail {
                 && Objects.equals(categoryIcon, o.categoryIcon)
                 && categoryColor == o.categoryColor
                 && categoryIsSystem == o.categoryIsSystem
-                && Objects.equals(walletName, o.walletName);
+                && Objects.equals(walletName, o.walletName)
+                && a.amountVnd == b.amountVnd && Objects.equals(a.tags, b.tags)
+                && Objects.equals(walletCurrency, o.walletCurrency);
     }
 }

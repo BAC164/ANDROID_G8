@@ -1,5 +1,6 @@
 package com.example.btlandroi.data.entity;
 
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.Index;
@@ -28,4 +29,8 @@ public class Budget {
     public int month;
 
     public int year;
+
+    /** Cộng phần còn dư của ngân sách tháng trước (cùng danh mục) vào hạn mức tháng này. (v4) */
+    @ColumnInfo(defaultValue = "0")
+    public boolean rollover;
 }

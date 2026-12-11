@@ -34,6 +34,9 @@ public class BudgetViewModel extends AndroidViewModel {
     private final MutableLiveData<Month> current = new MutableLiveData<>();
     public final LiveData<List<BudgetWithSpent>> budgets;
     public final LiveData<List<Category>> categories;
+    /** Ngân sách tổng và tổng chi của tháng đang xem (v4). */
+    public final LiveData<com.example.btlandroi.data.entity.MonthBudget> monthBudget;
+    public final LiveData<Long> monthSpent;
 
     public BudgetViewModel(@NonNull Application app) {
         super(app);
@@ -42,6 +45,8 @@ public class BudgetViewModel extends AndroidViewModel {
         current.setValue(new Month(c.get(Calendar.MONTH) + 1, c.get(Calendar.YEAR)));
         budgets = Transformations.switchMap(current, m -> repo.getWithSpent(m.month, m.year));
         categories = repo.expenseCategories();
+        monthBudget = Transformations.switchMap(current, m -> repo.monthBudget(m.month, m.year));
+        monthSpent = Transformations.switchMap(current, m -> repo.monthSpent(m.month, m.year));
     }
 
     public LiveData<Month> getMonth() { return current; }
@@ -61,4 +66,15 @@ public class BudgetViewModel extends AndroidViewModel {
     public void save(@NonNull Budget b, @NonNull BudgetRepository.Callback cb) { repo.save(b, cb); }
 
     public void delete(@NonNull Budget b, @NonNull Runnable onDone) { repo.delete(b, onDone); }
+
+    public void saveMonthBudget(long limit, @NonNull Runnable onDone) {
+        Month m = month();
+        repo.saveMonthBudget(m.month, m.year, limit, onDone);
+    }
+
+    /** Khoảng thời gian của tháng đang xem. */
+    public com.example.btlandroi.util.PeriodUtils.Range range() {
+        Month m = month();
+        return BudgetRepository.monthRange(m.month, m.year);
+    }
 }

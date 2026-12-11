@@ -21,15 +21,24 @@ public class BudgetWithSpent {
 
     public long spent;
 
+    /** Phần dư tháng trước được cộng thêm (v4, chỉ khi bật rollover); 0 nếu không có. */
+    public long carry;
+
+    /** Hạn mức thực tế tháng này = hạn mức + phần dư tháng trước. */
+    public long effectiveLimit() {
+        return budget == null ? 0 : budget.amountLimit + Math.max(0, carry);
+    }
+
     /** Phần trăm đã dùng, làm tròn xuống: hạn mức 1.000.000, chi 850.000 → 85. Hạn mức ≤ 0 → 0. */
     public int percent() {
-        if (budget == null || budget.amountLimit <= 0) return 0;
-        long p = spent * 100 / budget.amountLimit;
+        long limit = effectiveLimit();
+        if (limit <= 0) return 0;
+        long p = spent * 100 / limit;
         return (int) Math.min(p, Integer.MAX_VALUE);
     }
 
     /** Số còn lại, âm nếu đã vượt hạn mức. */
     public long remaining() {
-        return budget == null ? 0 : budget.amountLimit - spent;
+        return budget == null ? 0 : effectiveLimit() - spent;
     }
 }

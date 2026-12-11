@@ -66,6 +66,14 @@ public class SettingsFragment extends Fragment {
         binding.rowReminder.setOnClickListener(v -> go(R.id.action_settings_to_reminder));
         binding.rowRecurring.setOnClickListener(v -> go(R.id.action_settings_to_recurring));
         binding.rowGoals.setOnClickListener(v -> go(R.id.action_settings_to_goals));
+        binding.rowTags.setOnClickListener(v -> go(R.id.action_settings_to_tags));
+        binding.rowDebts.setOnClickListener(v -> go(R.id.action_settings_to_debts));
+
+        // --- Báo cáo đầu tháng (v4): công tắc bật/tắt, chạm dòng để xem thử báo cáo tháng trước
+        binding.swReport.setChecked(com.example.btlandroi.insight.InsightStore.isReportEnabled(requireContext()));
+        binding.swReport.setOnCheckedChangeListener((b, checked) ->
+                com.example.btlandroi.insight.InsightStore.setReportEnabled(requireContext(), checked));
+        binding.rowReport.setOnClickListener(v -> previewReport());
 
         // --- Khác
         binding.rowAbout.setOnClickListener(v -> showAbout());
@@ -105,6 +113,22 @@ public class SettingsFragment extends Fragment {
                 })
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
+    }
+
+    private void previewReport() {
+        android.content.Context app = requireContext().getApplicationContext();
+        AppExecutors.diskIO().execute(() -> {
+            com.example.btlandroi.insight.MonthlyReport.Report r =
+                    com.example.btlandroi.insight.MonthlyReport.previousMonth(app, System.currentTimeMillis());
+            AppExecutors.mainThread().execute(() -> {
+                if (binding == null) return;
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(com.example.btlandroi.insight.MonthlyReport.title(requireContext(), r))
+                        .setMessage(com.example.btlandroi.insight.MonthlyReport.text(requireContext(), r))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            });
+        });
     }
 
     private void go(int action) {

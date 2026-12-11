@@ -34,6 +34,9 @@ public class HomeViewModel extends AndroidViewModel {
 
     /** Tháng đang xem. Fragment tự định dạng nhãn để nhãn theo ngôn ngữ hiện tại. */
     public final LiveData<Range> currentMonth;
+    /** Mẫu giao dịch, sắp theo thói quen quanh giờ hiện tại (v4). */
+    public final LiveData<List<com.example.btlandroi.data.model.TemplateDetail>> templates;
+    private final com.example.btlandroi.data.repository.TemplateRepository templateRepo;
     public final LiveData<Long> income;
     public final LiveData<Long> expense;
     /** Chênh lệch thu − chi của tháng đang xem (có thể âm). */
@@ -52,6 +55,8 @@ public class HomeViewModel extends AndroidViewModel {
         month.setValue(PeriodUtils.of(PeriodType.MONTH, System.currentTimeMillis()));
 
         currentMonth = month;
+        templateRepo = new com.example.btlandroi.data.repository.TemplateRepository(app);
+        templates = templateRepo.suggestedNow();
         income = Transformations.switchMap(month,
                 r -> repo.sumByType(Constants.TYPE_INCOME, r.from, r.to));
         expense = Transformations.switchMap(month,
@@ -87,6 +92,8 @@ public class HomeViewModel extends AndroidViewModel {
         Range r = month.getValue();
         return r != null && r.contains(System.currentTimeMillis());
     }
+
+    public com.example.btlandroi.data.repository.TemplateRepository templateRepo() { return templateRepo; }
 
     public Range currentRange() {
         return month.getValue();

@@ -77,4 +77,14 @@
         android:layout_marginTop="4dp"
         android:textAppearance="?attr/textAppearanceBodySmall"
         tools:text="Còn lại 150.000 ₫" />
+
+    <!-- Phần dư tháng trước và dự báo cuối tháng (v4) -->
+    <TextView
+        android:id="@+id/tvExtra"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone"
+        tools:text="Dự kiến cuối tháng 1.200.000 ₫" />
 </LinearLayout>

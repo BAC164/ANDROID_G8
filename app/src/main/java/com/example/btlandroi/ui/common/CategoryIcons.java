@@ -26,7 +26,7 @@ public final class CategoryIcons {
             {"ic_cat_health", "💊"}, {"ic_cat_salary", "💰"}, {"ic_cat_bonus", "🎁"},
             {"ic_cat_home", "🏠"}, {"ic_cat_phone", "📱"}, {"ic_cat_gift", "🎀"},
             {"ic_cat_travel", "✈"}, {"ic_cat_pet", "🐾"}, {"ic_cat_sport", "⚽"},
-            {"ic_cat_coffee", "☕"}, {"ic_cat_transfer", "🔁"}, {"ic_cat_other", "📌"},
+            {"ic_cat_coffee", "☕"}, {"ic_cat_transfer", "🔁"}, {"ic_cat_debt", "🤝"}, {"ic_cat_other", "📌"},
     };
 
     /** Icon ví theo loại (Constants.WALLET_*), dùng khóa riêng để hiển thị qua {@link #glyph}. */

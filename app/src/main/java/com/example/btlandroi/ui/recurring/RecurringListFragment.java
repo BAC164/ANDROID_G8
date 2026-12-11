@@ -146,7 +146,20 @@ public class RecurringListFragment extends Fragment {
         }
         d.actWallet.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, wNames));
         d.actWallet.setText(wCur, false);
-        d.actWallet.setOnItemClickListener((p, v, pos, id) -> walletId[0] = wallets.get(pos).id);
+        AmountInput.Watcher amountWatcher = AmountInput.attach(d.etAmount);
+        int[] decimals = {0};
+        Runnable applyCurrency = () -> {
+            for (Wallet w : wallets) if (w.id == walletId[0]) {
+                decimals[0] = w.decimals;
+                amountWatcher.setDecimals(w.decimals);
+                d.tilAmount.setSuffixText(com.example.btlandroi.util.Currencies.symbol(w.currency));
+            }
+        };
+        applyCurrency.run();
+        d.actWallet.setOnItemClickListener((p, v, pos, id) -> {
+            walletId[0] = wallets.get(pos).id;
+            applyCurrency.run();
+        });
 
         // --- Tần suất
         int[] fIds = {Recurring.DAILY, Recurring.WEEKLY, Recurring.MONTHLY};
@@ -170,9 +183,8 @@ public class RecurringListFragment extends Fragment {
             picker.show(getChildFragmentManager(), "recurring_date");
         });
 
-        AmountInput.attach(d.etAmount);
         if (editing != null) {
-            d.etAmount.setText(AmountInput.format(editing.amount));
+            AmountInput.setAmount(d.etAmount, editing.amount, decimals[0]);
             d.etNote.setText(editing.note);
         }
 
@@ -187,9 +199,10 @@ public class RecurringListFragment extends Fragment {
         AlertDialog dialog = b.create();
         dialog.setOnShowListener(x -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                Long amount = AmountInput.parse(d.etAmount.getText());
+                Long amount = AmountInput.parse(d.etAmount.getText(), decimals[0]);
                 if (amount == null || amount <= 0) {
-                    d.tilAmount.setError(getString(R.string.recurring_error_amount));
+                    d.tilAmount.setError(getString(amount != null && amount == AmountInput.INVALID
+                            ? R.string.calc_error_invalid : R.string.recurring_error_amount));
                     return;
                 }
                 Recurring r = new Recurring();

@@ -68,8 +68,13 @@ public class WalletListFragment extends Fragment {
             current = list == null ? new ArrayList<>() : list;
             List<EntityRowAdapter.Row> rows = new ArrayList<>();
             for (WalletWithBalance w : current) {
+                String sub = getString(typeLabel(w.wallet.type));
+                if (!com.example.btlandroi.util.Currencies.isVnd(w.wallet.currency)) {
+                    sub += " · " + w.wallet.currency + " · " + getString(R.string.wallet_rate_short,
+                            com.example.btlandroi.util.Currencies.formatRate(w.wallet.rateToVnd), w.wallet.currency);
+                }
                 rows.add(new EntityRowAdapter.Row(w.wallet.id, w.wallet.name,
-                        getString(typeLabel(w.wallet.type)), CurrencyFormatter.format(w.balance),
+                        sub, CurrencyFormatter.format(w.balance, w.wallet.currency),
                         w.wallet.colorCode, CategoryIcons.walletKey(w.wallet.type)));
             }
             adapter.submitList(rows);
@@ -106,10 +111,42 @@ public class WalletListFragment extends Fragment {
         d.actType.setText(typeNames[type[0]], false);
         d.actType.setOnItemClickListener((p, v, pos, id) -> type[0] = typeIds[pos]);
 
-        AmountInput.attach(d.etBalance);
+        // --- Loại tiền (v4): đổi loại tiền thì đổi số chữ số lẻ, ký hiệu, hiện ô tỷ giá
+        String[] currency = {editing != null && editing.currency != null ? editing.currency
+                : com.example.btlandroi.util.Currencies.VND};
+        AmountInput.Watcher balanceWatcher = AmountInput.attach(d.etBalance);
+        String[] codes = com.example.btlandroi.util.Currencies.CODES;
+        d.actCurrency.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, codes));
+        d.actCurrency.setText(currency[0], false);
+        Runnable applyCurrency = () -> {
+            String c = currency[0];
+            boolean vnd = com.example.btlandroi.util.Currencies.isVnd(c);
+            balanceWatcher.setDecimals(com.example.btlandroi.util.Currencies.decimals(c));
+            d.tilBalance.setSuffixText(com.example.btlandroi.util.Currencies.symbol(c));
+            d.tilRate.setVisibility(vnd ? View.GONE : View.VISIBLE);
+            d.tilRate.setPrefixText("1 " + c + " =");
+        };
+        d.actCurrency.setOnItemClickListener((p, v, pos, id) -> {
+            if (codes[pos].equals(currency[0])) return;
+            currency[0] = codes[pos];
+            d.etBalance.setText("");
+            d.etRate.setText(com.example.btlandroi.util.Currencies.formatRate(
+                    com.example.btlandroi.util.Currencies.defaultRate(codes[pos])));
+            d.tilRate.setError(null);
+            applyCurrency.run();
+        });
+        applyCurrency.run();
         if (editing != null) {
             d.etName.setText(editing.name);
-            d.etBalance.setText(AmountInput.format(editing.initialBalance));
+            AmountInput.setAmount(d.etBalance, editing.initialBalance, editing.decimals);
+            d.etRate.setText(com.example.btlandroi.util.Currencies.formatRate(editing.rateToVnd));
+            // Ví đã có giao dịch thì khóa loại tiền (đổi sẽ làm sai mọi số tiền cũ).
+            vm.countTransactions(editing.id, n -> {
+                if (n > 0) {
+                    d.tilCurrency.setEnabled(false);
+                    d.tilCurrency.setHelperText(getString(R.string.wallet_currency_locked));
+                }
+            });
         }
         ColorPalette.bind(d.colorRow, color[0], c -> color[0] = c);
 
@@ -126,15 +163,34 @@ public class WalletListFragment extends Fragment {
                 if (editing != null) w.id = editing.id;
                 w.name = NameRules.clean(d.etName.getText());
                 w.type = type[0];
-                Long bal = AmountInput.parse(d.etBalance.getText());
+                int dec = com.example.btlandroi.util.Currencies.decimals(currency[0]);
+                Long bal = AmountInput.parse(d.etBalance.getText(), dec);
+                if (bal != null && bal == AmountInput.INVALID) {
+                    d.tilBalance.setError(getString(R.string.calc_error_invalid));
+                    return;
+                }
                 w.initialBalance = bal == null ? 0 : bal;
                 w.colorCode = color[0];
+                w.currency = currency[0];
+                w.decimals = dec;
+                if (!com.example.btlandroi.util.Currencies.isVnd(currency[0])) {
+                    w.rateToVnd = com.example.btlandroi.util.Currencies.parseRate(d.etRate.getText());
+                    if (w.rateToVnd <= 0) {
+                        d.tilRate.setError(getString(R.string.wallet_error_rate));
+                        return;
+                    }
+                }
+                d.tilRate.setError(null);
                 vm.save(w, err -> {
                     if (err == 0) {
                         dialog.dismiss();
                         toast(R.string.wallet_saved);
                     } else if (err == R.string.wallet_error_negative) {
                         d.tilBalance.setError(getString(err));
+                    } else if (err == R.string.wallet_error_rate) {
+                        d.tilRate.setError(getString(err));
+                    } else if (err == R.string.wallet_error_currency_locked) {
+                        d.tilCurrency.setError(getString(err));
                     } else {
                         d.tilName.setError(getString(err));
                     }
@@ -152,7 +208,10 @@ public class WalletListFragment extends Fragment {
 
     private void confirmDelete(@NonNull Wallet w) {
         List<WalletWithBalance> others = new ArrayList<>();
-        for (WalletWithBalance x : current) if (x.wallet.id != w.id) others.add(x);
+        // Chỉ chuyển giao dịch sang ví CÙNG loại tiền.
+        for (WalletWithBalance x : current) {
+            if (x.wallet.id != w.id && com.example.btlandroi.util.Currencies.same(x.wallet.currency, w.currency)) others.add(x);
+        }
         vm.countTransactions(w.id, n -> {
             if (binding == null) return;
             // Ví còn giao dịch: cho chọn ví nhận lại các giao dịch rồi mới xóa (tổng tài sản không đổi).

@@ -13,6 +13,7 @@ import com.example.btlandroi.data.entity.Budget;
 import com.example.btlandroi.data.entity.Category;
 import com.example.btlandroi.data.model.BudgetWithSpent;
 import com.example.btlandroi.notification.BudgetAlertStore;
+import com.example.btlandroi.notification.BudgetChecker;
 import com.example.btlandroi.util.AppExecutors;
 import com.example.btlandroi.util.Constants;
 import com.example.btlandroi.util.PeriodUtils;
@@ -57,9 +58,54 @@ public class BudgetRepository {
         return PeriodUtils.of(PeriodUtils.PeriodType.MONTH, c.getTimeInMillis());
     }
 
+    /** Ngân sách của tháng kèm đã chi và phần dư tháng trước (nếu bật rollover). */
     public LiveData<List<BudgetWithSpent>> getWithSpent(int month, int year) {
         PeriodUtils.Range r = monthRange(month, year);
-        return dao.getWithSpent(month, year, r.from, r.to);
+        int pm = month == 1 ? 12 : month - 1, py = month == 1 ? year - 1 : year;
+        PeriodUtils.Range p = monthRange(pm, py);
+        return dao.getWithSpentAndCarry(month, year, r.from, r.to, pm, py, p.from, p.to);
+    }
+
+    /** Phần dư tháng trước của một ngân sách (0 nếu không bật rollover). Luồng nền. */
+    public static long carrySync(@NonNull AppDatabase db, @NonNull Budget b) {
+        if (!b.rollover) return 0;
+        int pm = b.month == 1 ? 12 : b.month - 1, py = b.month == 1 ? b.year - 1 : b.year;
+        PeriodUtils.Range r = monthRange(b.month, b.year);
+        PeriodUtils.Range p = monthRange(pm, py);
+        for (BudgetWithSpent x : db.budgetDao().getWithSpentAndCarrySync(b.month, b.year, r.from, r.to,
+                pm, py, p.from, p.to)) {
+            if (x.budget.id == b.id) return x.carry;
+        }
+        return 0;
+    }
+
+    // ------------------------------------------------------------------ Ngân sách tổng (v4)
+
+    public LiveData<com.example.btlandroi.data.entity.MonthBudget> monthBudget(int month, int year) {
+        return db.monthBudgetDao().get(year, month);
+    }
+
+    /** Tổng chi (không gồm chuyển khoản) của tháng, dùng cho ngân sách tổng. */
+    public LiveData<Long> monthSpent(int month, int year) {
+        PeriodUtils.Range r = monthRange(month, year);
+        return db.statsDao().sumByType(Constants.TYPE_EXPENSE, r.from, r.to);
+    }
+
+    /** limit ≤ 0: xóa ngân sách tổng của tháng. */
+    public void saveMonthBudget(int month, int year, long limit, @NonNull Runnable onDone) {
+        AppExecutors.diskIO().execute(() -> {
+            if (limit <= 0) {
+                db.monthBudgetDao().delete(year, month);
+            } else {
+                com.example.btlandroi.data.entity.MonthBudget m = new com.example.btlandroi.data.entity.MonthBudget();
+                m.year = year;
+                m.month = month;
+                m.amountLimit = limit;
+                db.monthBudgetDao().upsert(m);
+            }
+            if (app != null) BudgetAlertStore.reset(app, BudgetChecker.TOTAL_KEY, month, year);
+            AppExecutors.mainThread().execute(onDone);
+        });
     }
 
     /** Danh mục chi người dùng chọn được khi tạo ngân sách. */

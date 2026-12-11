@@ -24,16 +24,41 @@ import java.util.List;
 public interface TransactionDao {
 
     String DETAIL_SELECT = "SELECT t.*, c.name AS categoryName, c.iconName AS categoryIcon, " +
-            "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName " +
+            "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName, " +
+            "w.currency AS walletCurrency " +
             "FROM transactions t " +
             "JOIN categories c ON t.categoryId = c.id " +
             "JOIN wallets w ON t.walletId = w.id ";
 
     @Insert
-    long insert(TransactionEntity t);
+    long insertRaw(TransactionEntity t);
 
     @Update
-    int update(TransactionEntity t);
+    int updateRaw(TransactionEntity t);
+
+    /**
+     * Ghi giao dịch. amountVnd ≤ 0 (người gọi không tự quy đổi) thì tính theo tỷ giá HIỆN TẠI của ví,
+     * để mọi nơi ghi giao dịch (định kỳ, chuyển khoản, sao lưu cũ, dữ liệu mẫu...) đều có amountVnd.
+     */
+    default long insert(TransactionEntity t) {
+        fillAmountVnd(t);
+        return insertRaw(t);
+    }
+
+    default int update(TransactionEntity t) {
+        fillAmountVnd(t);
+        return updateRaw(t);
+    }
+
+    default void fillAmountVnd(TransactionEntity t) {
+        if (t.amountVnd > 0) return;
+        Wallet w = walletSync(t.walletId);
+        t.amountVnd = w == null ? t.amount
+                : com.example.btlandroi.util.Currencies.toVnd(t.amount, w.decimals, w.rateToVnd);
+    }
+
+    @Query("SELECT * FROM wallets WHERE id = :id")
+    Wallet walletSync(long id);
 
     @Delete
     int delete(TransactionEntity t);
@@ -61,6 +86,22 @@ public interface TransactionDao {
 
     @Query("SELECT COUNT(*) FROM transactions")
     int countSync();
+
+    // ------------------------------------------------------------------ Thẻ (v4)
+
+    /** Mọi giao dịch có thẻ, chỉ lấy cột cần để cộng dồn theo thẻ (TagStats). */
+    @Query("SELECT type, amountVnd, tags FROM transactions WHERE tags IS NOT NULL AND tags != ''")
+    LiveData<List<com.example.btlandroi.util.TagStats.Row>> tagRows();
+
+    @Query("SELECT type, amountVnd, tags FROM transactions WHERE tags IS NOT NULL AND tags != '' " +
+           "ORDER BY date DESC LIMIT 300")
+    List<com.example.btlandroi.util.TagStats.Row> recentTagRowsSync();
+
+    /** Giao dịch có đúng một thẻ; {@code pattern} lấy từ Tags.likePattern. */
+    @Query(DETAIL_SELECT +
+            "WHERE (' ' || t.tags || ' ') LIKE :pattern ESCAPE '\\' " +
+            "ORDER BY t.date DESC, t.id DESC")
+    LiveData<List<TransactionDetail>> byTag(String pattern);
 
     @Query("SELECT * FROM transactions ORDER BY id")
     List<TransactionEntity> allSync();

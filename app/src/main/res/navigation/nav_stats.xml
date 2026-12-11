@@ -32,7 +32,16 @@
         <action
             android:id="@+id/action_stats_to_search"
             app:destination="@id/searchFragment" />
+        <action
+            android:id="@+id/action_stats_to_calendar"
+            app:destination="@id/spendingCalendarFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/spendingCalendarFragment"
+        android:name="com.example.btlandroi.ui.calendar.SpendingCalendarFragment"
+        android:label="@string/calendar_title"
+        tools:layout="@layout/fragment_spending_calendar" />
 
     <fragment
         android:id="@+id/searchFragment"

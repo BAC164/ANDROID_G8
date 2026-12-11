@@ -94,8 +94,10 @@ public final class TransactionGrouper {
             int j = i;
             while (j < list.size() && PeriodUtils.startOfDay(list.get(j).transaction.date, tz) == day) {
                 TransactionDetail d = list.get(j);
-                if (d.transaction.type == Constants.TYPE_INCOME) income += d.transaction.amount;
-                else expense += d.transaction.amount;
+                // Tổng ngày tính bằng VND (v4: giao dịch ở ví ngoại tệ đã quy đổi sẵn).
+                long vnd = d.transaction.amountVnd > 0 ? d.transaction.amountVnd : d.transaction.amount;
+                if (d.transaction.type == Constants.TYPE_INCOME) income += vnd;
+                else expense += vnd;
                 j++;
             }
             rows.add(new Header(day, income, expense));

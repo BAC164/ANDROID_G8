@@ -66,8 +66,17 @@ public class BudgetFragment extends Fragment {
         binding.btnNext.setOnClickListener(v -> vm.shiftMonth(1));
         binding.fabAdd.setOnClickListener(v -> showEditDialog(null));
 
-        vm.getMonth().observe(getViewLifecycleOwner(), m ->
-                binding.tvMonth.setText(getString(R.string.budget_month_label, m.month, m.year)));
+        vm.getMonth().observe(getViewLifecycleOwner(), m -> {
+            binding.tvMonth.setText(getString(R.string.budget_month_label, m.month, m.year));
+            com.example.btlandroi.util.PeriodUtils.Range r = vm.range();
+            long now = System.currentTimeMillis();
+            adapter.setForecastRange(r.contains(now) ? r : null);
+        });
+
+        // --- Ngân sách tổng (v4)
+        vm.monthBudget.observe(getViewLifecycleOwner(), mb -> renderTotal());
+        vm.monthSpent.observe(getViewLifecycleOwner(), s -> renderTotal());
+        binding.cardTotal.setOnClickListener(v -> showTotalDialog());
         vm.categories.observe(getViewLifecycleOwner(),
                 list -> categories = list == null ? new ArrayList<>() : list);
         vm.budgets.observe(getViewLifecycleOwner(), list -> {
@@ -79,6 +88,92 @@ public class BudgetFragment extends Fragment {
             binding.tvSummary.setText(current.isEmpty() ? "" : getString(R.string.budget_summary,
                     CurrencyFormatter.format(spent), CurrencyFormatter.format(limit)));
         });
+    }
+
+    /** Thẻ ngân sách tổng: đã chi / hạn mức, thanh tiến độ, dự báo và hạn mức mỗi ngày. */
+    private void renderTotal() {
+        if (binding == null) return;
+        com.example.btlandroi.data.entity.MonthBudget mb = vm.monthBudget.getValue();
+        Long s = vm.monthSpent.getValue();
+        long spent = s == null ? 0 : s;
+        if (mb == null) {
+            binding.tvTotalPercent.setText("");
+            binding.tvTotalAmounts.setText(getString(R.string.budget_total_none, CurrencyFormatter.format(spent)));
+            binding.progressTotal.setVisibility(View.GONE);
+            binding.tvTotalForecast.setText(R.string.budget_total_set_hint);
+            binding.tvTotalForecast.setTextColor(binding.tvTotalAmounts.getCurrentTextColor());
+            return;
+        }
+        long limit = mb.amountLimit;
+        int pct = limit <= 0 ? 0 : (int) Math.min(Integer.MAX_VALUE, spent * 100 / limit);
+        int level = com.example.btlandroi.notification.BudgetThreshold.levelOf(spent, limit);
+        int color = androidx.core.content.ContextCompat.getColor(requireContext(), BudgetAdapter.colorFor(level));
+        binding.tvTotalPercent.setText(getString(R.string.budget_percent, pct));
+        binding.tvTotalPercent.setTextColor(color);
+        binding.tvTotalAmounts.setText(getString(R.string.budget_spent_of,
+                CurrencyFormatter.format(spent), CurrencyFormatter.format(limit)));
+        binding.progressTotal.setVisibility(View.VISIBLE);
+        binding.progressTotal.setProgress(Math.min(100, pct));
+        binding.progressTotal.setIndicatorColor(color);
+
+        com.example.btlandroi.util.PeriodUtils.Range r = vm.range();
+        long now = System.currentTimeMillis();
+        StringBuilder b = new StringBuilder();
+        if (r.contains(now)) {
+            long daily = com.example.btlandroi.util.BudgetMath.dailyAllowance(limit, spent, now, r.to);
+            int days = com.example.btlandroi.util.BudgetMath.daysLeft(now, r.to);
+            b.append(spent >= limit ? getString(R.string.budget_total_over, CurrencyFormatter.format(spent - limit))
+                    : getString(R.string.budget_daily_allowance, CurrencyFormatter.format(daily), days));
+            long proj = com.example.btlandroi.util.BudgetMath.projected(spent, r.from, r.to, now);
+            if (proj >= 0) {
+                b.append('\n').append(getString(proj > limit ? R.string.budget_forecast_over_by
+                        : R.string.budget_forecast_ok, CurrencyFormatter.format(proj),
+                        CurrencyFormatter.format(Math.max(0, proj - limit))));
+            }
+        } else if (spent > limit) {
+            b.append(getString(R.string.budget_total_over, CurrencyFormatter.format(spent - limit)));
+        }
+        binding.tvTotalForecast.setText(b);
+        binding.tvTotalForecast.setTextColor(color);
+    }
+
+    private void showTotalDialog() {
+        com.example.btlandroi.databinding.DialogAmountBinding d =
+                com.example.btlandroi.databinding.DialogAmountBinding.inflate(getLayoutInflater());
+        AmountInput.attach(d.etAmount);
+        d.tilAmount.setHint(R.string.budget_limit);
+        com.example.btlandroi.data.entity.MonthBudget mb = vm.monthBudget.getValue();
+        if (mb != null) AmountInput.setAmount(d.etAmount, mb.amountLimit, 0);
+        BudgetViewModel.Month m = vm.month();
+        MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.budget_total_dialog, m.month, m.year))
+                .setView(d.getRoot())
+                .setPositiveButton(R.string.common_save, null)
+                .setNegativeButton(R.string.common_cancel, null);
+        if (mb != null) b.setNeutralButton(R.string.common_delete, null);
+        AlertDialog dialog = b.create();
+        dialog.setOnShowListener(x -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                Long limit = AmountInput.parse(d.etAmount.getText());
+                if (limit == null || limit <= 0) {
+                    d.tilAmount.setError(getString(limit != null && limit == AmountInput.INVALID
+                            ? R.string.calc_error_invalid : R.string.budget_error_amount));
+                    return;
+                }
+                vm.saveMonthBudget(limit, () -> {
+                    dialog.dismiss();
+                    toast(R.string.budget_saved);
+                });
+            });
+            if (mb != null) {
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v ->
+                        vm.saveMonthBudget(0, () -> {
+                            dialog.dismiss();
+                            toast(R.string.budget_deleted);
+                        }));
+            }
+        });
+        dialog.show();
     }
 
     private void toast(@StringRes int res) {
@@ -98,7 +193,8 @@ public class BudgetFragment extends Fragment {
         if (editing != null) {
             d.actCategory.setText(editing.categoryName, false);
             d.tilCategory.setEnabled(false);
-            d.etLimit.setText(AmountInput.format(editing.budget.amountLimit));
+            AmountInput.setAmount(d.etLimit, editing.budget.amountLimit, 0);
+            d.cbRollover.setChecked(editing.budget.rollover);
         } else {
             String[] names = new String[categories.size()];
             for (int i = 0; i < names.length; i++) names[i] = categories.get(i).name;
@@ -126,6 +222,7 @@ public class BudgetFragment extends Fragment {
                 bud.amountLimit = limit == null ? 0 : limit;
                 bud.month = editing != null ? editing.budget.month : m.month;
                 bud.year = editing != null ? editing.budget.year : m.year;
+                bud.rollover = d.cbRollover.isChecked();
                 d.tilCategory.setError(null);
                 d.tilLimit.setError(null);
                 vm.save(bud, err -> {

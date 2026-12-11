@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi của bản 2.0: máy tính số tiền, thẻ, mẫu giao dịch, vay nợ, ngân sách thông minh,
+     lịch chi tiêu, báo cáo tháng, nhiều loại tiền. -->
+<resources>
+    <!-- Máy tính trong ô số tiền -->
+    <string name="calc_hint">Gõ được phép tính: 50k+35k, 1,5tr</string>
+    <string name="calc_error_invalid">Phép tính chưa đúng</string>
+    <string name="calc_plus">Cộng</string>
+    <string name="calc_minus">Trừ</string>
+    <string name="calc_times">Nhân</string>
+    <string name="calc_divide">Chia</string>
+    <string name="calc_k">Nghìn</string>
+    <string name="calc_tr">Triệu</string>
+    <string name="calc_equals">Tính kết quả</string>
+
+    <!-- Thẻ -->
+    <string name="tag_hint">Thẻ (không bắt buộc)</string>
+    <string name="tag_helper">Ví dụ: #du-lịch-đà-lạt #công-tác</string>
+    <string name="tag_title">Thẻ</string>
+    <string name="tag_empty">Chưa có thẻ nào.\nThêm thẻ như #du-lịch-đà-lạt khi ghi giao dịch để xem tổng chi theo từng chuyến đi.</string>
+    <string name="tag_row_sub">%1$d giao dịch</string>
+    <string name="tag_row_sub_income">%1$d giao dịch · thu %2$s</string>
+    <string name="tag_sheet_summary">%1$d giao dịch · chi %2$s · thu %3$s</string>
+    <string name="settings_tags">Thẻ</string>
+    <string name="settings_tags_desc">Tổng chi theo chuyến đi, sự kiện (#du-lịch…)</string>
+
+    <!-- Mẫu giao dịch -->
+    <string name="template_save_title">Lưu làm mẫu</string>
+    <string name="template_save_message">Đặt tên cho mẫu. Mẫu hiện ở mục Thêm nhanh trên màn Tổng quan.</string>
+    <string name="template_saved">Đã lưu mẫu</string>
+    <string name="template_deleted">Đã xóa mẫu</string>
+    <string name="template_error_name">Nhập tên mẫu</string>
+    <string name="template_error_incomplete">Mẫu cần số tiền, danh mục và ví</string>
+    <string name="template_quick_title">Thêm nhanh</string>
+    <string name="template_quick_empty">Mở màn Thêm giao dịch và bấm biểu tượng dấu trang để lưu mẫu, ví dụ \"Cà phê 35k\". Mẫu hay dùng vào giờ này sẽ lên đầu.</string>
+    <string name="template_added">Đã thêm %1$s %2$s</string>
+    <string name="template_delete_message">Xóa mẫu này? Các giao dịch đã thêm từ mẫu vẫn giữ nguyên.</string>
+    <string name="template_cd">Thêm nhanh %1$s, %2$s, ví %3$s. Nhấn giữ để xóa mẫu.</string>
+
+    <!-- Sổ vay nợ -->
+    <string name="settings_debts">Sổ vay nợ</string>
+    <string name="settings_debts_desc">Ai nợ ai, hạn trả, nhắc khi đến hạn</string>
+    <string name="debt_title">Sổ vay nợ</string>
+    <string name="debt_edit_action">Sửa</string>
+    <string name="debt_empty">Chưa có khoản vay nào.\nBấm + để ghi lại khi bạn cho ai vay hoặc đi vay.</string>
+    <string name="debt_add">Thêm khoản vay</string>
+    <string name="debt_edit">Sửa khoản vay</string>
+    <string name="debt_lend">Cho vay</string>
+    <string name="debt_borrow">Đi vay</string>
+    <string name="debt_person">Người vay / cho vay</string>
+    <string name="debt_amount">Số tiền</string>
+    <string name="debt_pay_amount">Số tiền trả</string>
+    <string name="debt_wallet">Ví</string>
+    <string name="debt_note">Ghi chú (không bắt buộc)</string>
+    <string name="debt_record_tx">Ghi giao dịch vào ví</string>
+    <string name="debt_no_due">Hạn trả: không có</string>
+    <string name="debt_due_full">Hạn trả: %1$s</string>
+    <string name="debt_due_short">hạn %1$s</string>
+    <string name="debt_pick_due">Chọn hạn trả</string>
+    <string name="debt_clear_due">Không có hạn</string>
+    <string name="debt_overdue">(quá hạn)</string>
+    <string name="debt_they_owe">Cho vay</string>
+    <string name="debt_i_owe">Đi vay</string>
+    <string name="debt_paid_of">đã trả %1$s / %2$s</string>
+    <string name="debt_settled">Đã xong</string>
+    <string name="debt_summary">Người khác nợ bạn %1$s · Bạn nợ %2$s</string>
+    <string name="debt_collect">Ghi thu nợ</string>
+    <string name="debt_repay">Ghi trả nợ</string>
+    <string name="debt_collect_from">%1$s trả bạn</string>
+    <string name="debt_repay_to">Bạn trả %1$s</string>
+    <string name="debt_remaining">Còn nợ %1$s</string>
+    <string name="debt_saved">Đã lưu khoản vay</string>
+    <string name="debt_collected">Đã ghi thu nợ</string>
+    <string name="debt_repaid">Đã ghi trả nợ</string>
+    <string name="debt_deleted">Đã xóa khoản vay</string>
+    <string name="debt_delete_message">Xóa khoản vay này? Các giao dịch đã ghi vẫn giữ nguyên để số dư ví không đổi.</string>
+    <string name="debt_error_person">Nhập tên người (tối đa 40 ký tự)</string>
+    <string name="debt_error_amount">Số tiền phải lớn hơn 0</string>
+    <string name="debt_error_overpay">Không được trả quá số còn nợ</string>
+    <string name="debt_error_wallet">Chọn một ví tiền Việt (VND)</string>
+    <string name="debt_error_missing">Khoản vay không còn tồn tại</string>
+    <string name="channel_insight_name">Vay nợ và báo cáo</string>
+    <string name="channel_insight_desc">Nhắc hạn trả nợ và báo cáo chi tiêu đầu mỗi tháng</string>
+    <string name="notif_debt_due_title">Sắp đến hạn: %1$s</string>
+    <string name="notif_debt_overdue_title">Quá hạn: %1$s</string>
+    <string name="notif_debt_lend_text">%1$s còn nợ bạn %2$s.</string>
+    <string name="notif_debt_borrow_text">Bạn còn nợ %1$s %2$s.</string>
+    <!-- Ngân sách thông minh -->
+    <string name="budget_total_name">Tổng chi tháng</string>
+    <string name="budget_total_title">Ngân sách tổng</string>
+    <string name="budget_total_none">Đã chi %1$s. Chưa đặt hạn mức cho cả tháng.</string>
+    <string name="budget_total_set_hint">Chạm để đặt hạn mức tổng cho mọi khoản chi trong tháng</string>
+    <string name="budget_total_dialog">Ngân sách tổng tháng %1$d/%2$d</string>
+    <string name="budget_total_over">Đã vượt %1$s</string>
+    <string name="budget_daily_allowance">Còn được chi khoảng %1$s/ngày trong %2$d ngày tới</string>
+    <string name="budget_forecast_ok">Dự kiến cuối tháng: %1$s</string>
+    <string name="budget_forecast_over">Dự kiến cuối tháng: %1$s, sẽ vượt hạn mức</string>
+    <string name="budget_forecast_over_by">Theo tốc độ hiện tại, cuối tháng sẽ chi %1$s, vượt %2$s</string>
+    <string name="budget_carry">Cộng %1$s dư từ tháng trước</string>
+    <string name="budget_rollover">Cộng phần còn dư của tháng trước vào tháng này</string>
+
+    <!-- Báo cáo cuối tháng -->
+    <string name="short_money_style">vi</string>
+    <string name="settings_report">Báo cáo đầu tháng</string>
+    <string name="settings_report_desc">Thông báo tóm tắt chi tiêu tháng trước. Chạm để xem thử.</string>
+    <string name="report_title">Báo cáo tháng %1$d/%2$d</string>
+    <string name="report_no_expense">Tháng %1$d bạn chưa ghi khoản chi nào.</string>
+    <string name="report_spent">Tháng %1$d bạn chi %2$s</string>
+    <string name="report_up">, tăng %1$d%% so với tháng trước</string>
+    <string name="report_down">, giảm %1$d%% so với tháng trước</string>
+    <string name="report_same">, bằng tháng trước</string>
+    <string name="report_top">, nhiều nhất là %1$s (%2$s)</string>
+    <string name="report_income">Thu %1$s, chênh lệch %2$s.</string>
+    <!-- Lịch chi tiêu -->
+    <string name="calendar_open">Lịch chi</string>
+    <string name="calendar_title">Lịch chi tiêu</string>
+    <string name="calendar_prev">Tháng trước</string>
+    <string name="calendar_next">Tháng sau</string>
+    <string name="calendar_less">Ít</string>
+    <string name="calendar_more">Nhiều</string>
+    <string-array name="calendar_weekdays">
+        <item>T2</item><item>T3</item><item>T4</item><item>T5</item><item>T6</item><item>T7</item><item>CN</item>
+    </string-array>
+    <string name="calendar_no_expense">Tháng này chưa có khoản chi nào.</string>
+    <string name="calendar_summary">Tổng chi %1$s trong %2$d ngày, %3$d ngày không chi.\nChi nhiều nhất ngày %4$d/%5$d: %6$s. Trung bình %7$s mỗi ngày có chi.</string>
+    <string name="calendar_hint">Ô càng đậm là ngày chi càng nhiều. Chạm một ngày để xem các giao dịch.</string>
+    <string name="calendar_day_title">Ngày %1$d/%2$d/%3$d</string>
+    <string name="calendar_day_summary">Chi %1$s · Thu %2$s</string>
+    <string name="calendar_day_empty">Ngày này không có giao dịch.</string>
+    <!-- Đa tiền tệ -->
+    <string name="wallet_currency">Loại tiền</string>
+    <string name="wallet_rate">Tỷ giá</string>
+    <string name="wallet_rate_helper">Tự nhập; dùng khi quy đổi tổng tài sản và thống kê</string>
+    <string name="wallet_rate_short">1 %2$s = %1$s ₫</string>
+    <string name="wallet_currency_locked">Ví đã có giao dịch nên không đổi được loại tiền</string>
+    <string name="wallet_error_rate">Nhập tỷ giá lớn hơn 0</string>
+    <string name="wallet_error_currency_locked">Ví đã có giao dịch, không đổi được loại tiền</string>
+    <string name="wallet_error_currency_mismatch">Chỉ chuyển giao dịch sang ví cùng loại tiền</string>
+    <string name="transfer_amount_in">Số tiền ví nhận được</string>
+    <string name="transfer_amount_in_hint">Theo tỷ giá đã lưu: khoảng %1$s</string>
+    <string name="transfer_error_received">Nhập số tiền ví nhận được</string>
+    <string name="transaction_rate">Tỷ giá lúc giao dịch</string>
+    <string name="transaction_rate_helper">Điền sẵn tỷ giá của ví, sửa nếu tỷ giá thực tế khác</string>
+    <string name="transaction_rate_preview">≈ %1$s</string>
+</resources>

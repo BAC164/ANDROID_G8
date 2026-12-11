@@ -34,6 +34,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.Holder> {
         }
         @Override public boolean areContentsTheSame(@NonNull BudgetWithSpent a, @NonNull BudgetWithSpent b) {
             return a.spent == b.spent && a.budget.amountLimit == b.budget.amountLimit
+                    && a.carry == b.carry && a.budget.rollover == b.budget.rollover
                     && a.categoryColor == b.categoryColor
                     && java.util.Objects.equals(a.categoryIcon, b.categoryIcon)
                     && String.valueOf(a.categoryName).equals(String.valueOf(b.categoryName));
@@ -44,6 +45,14 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.Holder> {
     @Nullable private OnClick listener;
 
     public void submitList(@Nullable List<BudgetWithSpent> list) { differ.submitList(list); }
+
+    /** Kỳ đang xem để dự báo; null = không dự báo (không phải tháng hiện tại). */
+    @Nullable private com.example.btlandroi.util.PeriodUtils.Range range;
+
+    public void setForecastRange(@Nullable com.example.btlandroi.util.PeriodUtils.Range r) {
+        range = r;
+        notifyDataSetChanged();
+    }
 
     public void setOnClickListener(@Nullable OnClick l) { listener = l; }
 
@@ -61,9 +70,9 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.Holder> {
         h.b.tvIcon.setBackgroundTintList(ColorStateList.valueOf(it.categoryColor));
         h.b.tvName.setText(name);
         h.b.tvAmounts.setText(h.itemView.getContext().getString(R.string.budget_spent_of,
-                CurrencyFormatter.format(it.spent), CurrencyFormatter.format(it.budget.amountLimit)));
+                CurrencyFormatter.format(it.spent), CurrencyFormatter.format(it.effectiveLimit())));
 
-        int level = BudgetThreshold.levelOf(it.spent, it.budget.amountLimit);
+        int level = BudgetThreshold.levelOf(it.spent, it.effectiveLimit());
         @ColorInt int color = ContextCompat.getColor(h.itemView.getContext(), colorFor(level));
         h.b.tvPercent.setText(h.itemView.getContext().getString(R.string.budget_percent, it.percent()));
         h.b.tvPercent.setTextColor(color);
@@ -74,6 +83,22 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.Holder> {
                 ? h.itemView.getContext().getString(R.string.budget_remaining, CurrencyFormatter.format(rem))
                 : h.itemView.getContext().getString(R.string.budget_over_by, CurrencyFormatter.format(-rem)));
         h.b.tvRemaining.setTextColor(color);
+
+        // v4: phần dư tháng trước + dự báo cuối tháng (chỉ tháng hiện tại)
+        android.content.Context ctx = h.itemView.getContext();
+        StringBuilder extra = new StringBuilder();
+        if (it.carry > 0) extra.append(ctx.getString(R.string.budget_carry, CurrencyFormatter.format(it.carry)));
+        if (range != null) {
+            long now = System.currentTimeMillis();
+            long proj = com.example.btlandroi.util.BudgetMath.projected(it.spent, range.from, range.to, now);
+            if (proj >= 0) {
+                if (extra.length() > 0) extra.append(" · ");
+                extra.append(ctx.getString(proj > it.effectiveLimit() ? R.string.budget_forecast_over
+                        : R.string.budget_forecast_ok, CurrencyFormatter.format(proj)));
+            }
+        }
+        h.b.tvExtra.setVisibility(extra.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
+        h.b.tvExtra.setText(extra);
         h.b.getRoot().setOnClickListener(v -> {
             if (listener != null) listener.onClick(it);
         });

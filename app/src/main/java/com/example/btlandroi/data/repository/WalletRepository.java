@@ -18,6 +18,7 @@ import com.example.btlandroi.data.model.WalletWithBalance;
 import com.example.btlandroi.ui.common.NameRules;
 import com.example.btlandroi.ui.wallet.TransferRules;
 import com.example.btlandroi.util.Constants;
+import com.example.btlandroi.util.Currencies;
 import com.example.btlandroi.util.AppExecutors;
 
 import java.util.ArrayList;
@@ -65,6 +66,17 @@ public class WalletRepository {
         int err = NameRules.validate(w.name, others);
         if (err != 0) return err;
         if (w.initialBalance < 0) return R.string.wallet_error_negative;
+        // v4: loại tiền và tỷ giá
+        if (w.currency == null || w.currency.isEmpty()) w.currency = Currencies.VND;
+        w.decimals = Currencies.decimals(w.currency);
+        if (Currencies.isVnd(w.currency)) w.rateToVnd = 1;
+        else if (!(w.rateToVnd > 0) || w.rateToVnd > 1e9) return R.string.wallet_error_rate;
+        if (w.id != 0) {
+            Wallet old = dao.getByIdSync(w.id);
+            if (old != null && !Currencies.same(old.currency, w.currency) && dao.countTransactions(w.id) > 0) {
+                return R.string.wallet_error_currency_locked;
+            }
+        }
         if (w.id == 0) w.id = dao.insert(w);
         else dao.update(w);
         return 0;
@@ -101,6 +113,8 @@ public class WalletRepository {
             if (dao.countTransactions(w.id) > 0) {
                 Wallet dest = moveToId > 0 && moveToId != w.id ? dao.getByIdSync(moveToId) : null;
                 if (dest == null) { err[0] = R.string.wallet_error_in_use; return; }
+                // Chuyển giao dịch sang ví khác loại tiền sẽ sai số dư: không cho.
+                if (!Currencies.same(dest.currency, w.currency)) { err[0] = R.string.wallet_error_currency_mismatch; return; }
                 dao.moveTransactions(w.id, dest.id);
                 // Số dư ban đầu của ví bị xóa gộp vào ví nhận, để tổng tài sản không bị lệch.
                 dest.initialBalance += w.initialBalance;
@@ -130,10 +144,19 @@ public class WalletRepository {
      */
     public void transfer(long fromId, long toId, long amount, long date,
                          @Nullable String noteOut, @Nullable String noteIn, @NonNull Callback cb) {
+        transfer(fromId, toId, amount, -1, date, noteOut, noteIn, cb);
+    }
+
+    /**
+     * @param amountIn số tiền ví đích nhận được (đơn vị nhỏ nhất của loại tiền ví đích); chỉ dùng
+     *                 khi hai ví khác loại tiền, cùng loại thì bỏ qua (nhận đúng {@code amount}).
+     */
+    public void transfer(long fromId, long toId, long amount, long amountIn, long date,
+                         @Nullable String noteOut, @Nullable String noteIn, @NonNull Callback cb) {
         AppExecutors.diskIO().execute(() -> {
             int err;
             try {
-                err = transferSync(fromId, toId, amount, date, noteOut, noteIn, null);
+                err = transferSync(fromId, toId, amount, amountIn, date, noteOut, noteIn, null);
             } catch (RuntimeException e) {
                 err = R.string.transfer_error_failed;
             }
@@ -149,6 +172,17 @@ public class WalletRepository {
     public int transferSync(long fromId, long toId, long amount, long date,
                             @Nullable String noteOut, @Nullable String noteIn,
                             @Nullable Runnable faultAfterFirstInsert) {
+        return transferSync(fromId, toId, amount, -1, date, noteOut, noteIn, faultAfterFirstInsert);
+    }
+
+    /**
+     * Hai ví khác loại tiền: ví nguồn bớt {@code amount}, ví đích nhận {@code amountIn}; HAI nửa
+     * ghi cùng amountVnd (giá trị theo tỷ giá ví nguồn) để tổng tài sản quy VND không đổi.
+     */
+    @VisibleForTesting
+    public int transferSync(long fromId, long toId, long amount, long amountIn, long date,
+                            @Nullable String noteOut, @Nullable String noteIn,
+                            @Nullable Runnable faultAfterFirstInsert) {
         int[] err = {0};
         db.runInTransaction(() -> {
             WalletWithBalance from = dao.getWithBalanceSync(fromId);
@@ -157,14 +191,24 @@ public class WalletRepository {
             err[0] = TransferRules.validate(fromId, toId, amount, from.balance);
             if (err[0] != 0) return;
 
+            boolean same = Currencies.same(from.wallet.currency, to.wallet.currency);
+            long received = same ? amount : amountIn;
+            if (received <= 0 || received > 999_999_999_999_999L) {
+                err[0] = R.string.transfer_error_received;
+                return;
+            }
+            long vnd = Currencies.toVnd(amount, from.wallet.decimals, from.wallet.rateToVnd);
+
             long categoryId = ensureTransferCategory();
             TransactionEntity out = tx(categoryId, fromId, Constants.TYPE_EXPENSE, amount, date, noteOut);
+            out.amountVnd = vnd;
             long outId = db.transactionDao().insert(out);
             out.id = outId;
             out.transferId = outId;       // mã nhóm = id của nửa chi
             db.transactionDao().update(out);
             if (faultAfterFirstInsert != null) faultAfterFirstInsert.run();
-            TransactionEntity in = tx(categoryId, toId, Constants.TYPE_INCOME, amount, date, noteIn);
+            TransactionEntity in = tx(categoryId, toId, Constants.TYPE_INCOME, received, date, noteIn);
+            in.amountVnd = vnd;
             in.transferId = outId;
             db.transactionDao().insert(in);
         });

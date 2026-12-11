@@ -235,4 +235,52 @@ public class BudgetRepositoryTest {
         assertNull(db.budgetDao().findSync(food, MONTH, YEAR));
         assertEquals(0, repo.saveSync(budget(food, 2_000_000)));
     }
+
+    // ------------------------------------------------------------------ v4: rollover, ngân sách tổng
+
+    @Test
+    public void rollover_addsPositiveLeftoverOfPreviousMonthOnly() {
+        Budget nov = budget(food, 1_000_000);
+        nov.month = 11;
+        db.budgetDao().insert(nov);
+        spend(food, 700_000, at(11, YEAR, 10, 12), Constants.TYPE_EXPENSE);   // dư 300.000
+
+        Budget dec = budget(food, 2_000_000);
+        dec.rollover = true;
+        dec.id = db.budgetDao().insert(dec);
+        spend(food, 2_100_000, at(MONTH, YEAR, 5, 12), Constants.TYPE_EXPENSE);
+
+        assertEquals(300_000, BudgetRepository.carrySync(db, dec));
+        PeriodUtils.Range r = BudgetRepository.monthRange(MONTH, YEAR);
+        PeriodUtils.Range p = BudgetRepository.monthRange(11, YEAR);
+        BudgetWithSpent row = db.budgetDao().getWithSpentAndCarrySync(MONTH, YEAR, r.from, r.to,
+                11, YEAR, p.from, p.to).get(0);
+        assertEquals(2_300_000, row.effectiveLimit());
+        assertEquals(200_000, row.remaining());
+
+        // Tắt rollover: không cộng.
+        dec.rollover = false;
+        assertEquals(0, BudgetRepository.carrySync(db, dec));
+
+        // Tháng trước chi vượt: không trừ sang tháng này.
+        spend(food, 1_000_000, at(11, YEAR, 11, 12), Constants.TYPE_EXPENSE);
+        dec.rollover = true;
+        assertEquals(0, BudgetRepository.carrySync(db, dec));
+    }
+
+    @Test
+    public void totalBudget_notifiesOncePerLevel() {
+        com.example.btlandroi.data.entity.MonthBudget mb = new com.example.btlandroi.data.entity.MonthBudget();
+        mb.year = YEAR; mb.month = MONTH; mb.amountLimit = 1_000_000;
+        db.monthBudgetDao().upsert(mb);
+        TransactionEntity a = spend(food, 500_000, at(MONTH, YEAR, 3, 12), Constants.TYPE_EXPENSE);
+        assertNull(BudgetChecker.evaluateTotal(db, levels, a, "Tổng"));
+        TransactionEntity b = spend(transport, 350_000, at(MONTH, YEAR, 4, 12), Constants.TYPE_EXPENSE);
+        BudgetChecker.Alert warn = BudgetChecker.evaluateTotal(db, levels, b, "Tổng");
+        assertNotNull(warn);
+        assertEquals(BudgetThreshold.WARNING, warn.level);
+        assertNull(BudgetChecker.evaluateTotal(db, levels, b, "Tổng"));
+        TransactionEntity c = spend(food, 200_000, at(MONTH, YEAR, 5, 12), Constants.TYPE_EXPENSE);
+        assertEquals(BudgetThreshold.EXCEEDED, BudgetChecker.evaluateTotal(db, levels, c, "Tổng").level);
+    }
 }

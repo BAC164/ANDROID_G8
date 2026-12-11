@@ -23,6 +23,9 @@ public class ExpenseApp extends Application {
         com.example.btlandroi.notification.ReminderScheduler.ensureScheduled(this);
         com.example.btlandroi.recurring.RecurringScheduler.ensureScheduled(this);
         com.example.btlandroi.recurring.RecurringScheduler.runNow(this);
+        // Bản 2.0: nhắc hạn trả nợ, báo cáo cuối tháng.
+        com.example.btlandroi.insight.InsightScheduler.ensureScheduled(this);
+        com.example.btlandroi.insight.InsightScheduler.runNow(this);
         if (BuildConfig.DEBUG) enableStrictMode();
     }
 

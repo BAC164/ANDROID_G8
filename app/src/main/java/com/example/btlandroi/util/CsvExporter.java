@@ -31,7 +31,7 @@ public final class CsvExporter {
 
     public static final String MIME_TYPE = "text/csv";
     private static final byte[] UTF8_BOM = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
-    private static final String[] HEADER = {"Ngày", "Loại", "Danh mục", "Ví", "Số tiền (đồng)", "Ghi chú"};
+    private static final String[] HEADER = {"Ngày", "Loại", "Danh mục", "Ví", "Số tiền (đồng)", "Ghi chú", "Thẻ"};
 
     private CsvExporter() { }
 
@@ -52,8 +52,10 @@ public final class CsvExporter {
                 d.transaction.type == Constants.TYPE_INCOME ? "Thu" : "Chi",
                 text(d.categoryName),
                 text(d.walletName),
-                Long.toString(d.transaction.amount),
-                text(d.transaction.note)
+                // Cột "Số tiền (đồng)": luôn là VND (ví ngoại tệ đã quy đổi theo tỷ giá lúc giao dịch).
+                Long.toString(d.transaction.amountVnd > 0 ? d.transaction.amountVnd : d.transaction.amount),
+                text(d.transaction.note),
+                text(d.transaction.tags)
         };
     }
 

@@ -57,11 +57,28 @@ Tài nguyên: mỗi người một file `strings_*.xml` và một nav graph con 
 | Lọc | Màn Giao dịch có ô tìm không dấu (ghi chú, danh mục, ví, số tiền) và lọc theo loại/danh mục/ví; ví và danh mục dùng nhiều nhất được xếp lên đầu khi thêm giao dịch |
 | Giao diện | Màu theo hình nền (Material You, tùy chọn), thanh điều hướng dọc trên máy tính bảng (sw600dp), hiệu ứng xuất hiện danh sách, biểu tượng trạng thái trống, hướng dẫn 3 bước lần đầu mở app |
 | Chất lượng | Giao diện song ngữ (Việt mặc định, `values-en` cho máy đặt tiếng Anh), bản release bật R8 (APK ~2,7 MB, ký bằng khóa debug cho đồ án), CI GitHub Actions (unit test, lint, assembleRelease), test giao diện Espresso |
-| Sao lưu | Xuất/nhập toàn bộ dữ liệu ra file JSON (`BackupRepository`), khôi phục trong một transaction nên file hỏng không làm mất dữ liệu cũ |
+| Sao lưu | Xuất/nhập toàn bộ dữ liệu ra file JSON (định dạng 2, vẫn đọc được file định dạng 1) (`BackupRepository`), khôi phục trong một transaction nên file hỏng không làm mất dữ liệu cũ |
+
+### Bản 2.0 (CSDL version 4)
+
+| Nhóm | Nội dung |
+|---|---|
+| Nhập nhanh | Ô số tiền là máy tính: `50k+35k`, `1,5tr`, `2tr-150k`, `(120k+80k)/2`; `k` = nghìn, `tr`/`m` = triệu, `ty`/`b` = tỷ; hiện kết quả tạm tính, tính xong khi rời ô hoặc bấm "=" (`AmountExpression`) |
+| Mẫu giao dịch | Lưu form thành mẫu (nút trên thanh tiêu đề); Tổng quan hiện các mẫu, sắp theo số lần dùng quanh giờ hiện tại; chạm một lần là thêm, có hoàn tác; nhấn giữ để xóa mẫu |
+| Thẻ | Ô Thẻ (`#du-lịch-đà-lạt`, tối đa 5 thẻ) cạnh danh mục; Cài đặt → Thẻ: tổng chi/thu theo thẻ, chạm để xem giao dịch |
+| Đa tiền tệ | Mỗi ví có loại tiền và tỷ giá nhập tay; giao dịch lưu `amountVnd` theo tỷ giá **lúc giao dịch**, nên báo cáo cũ không đổi khi sửa tỷ giá; chuyển tiền giữa hai loại tiền có ô "Số tiền ví nhận được"; ví đã có giao dịch thì khóa loại tiền |
+| Sổ vay nợ | Cho vay / đi vay, hạn trả, ghi trả từng phần (tạo giao dịch "Thu nợ"/"Trả nợ" vào ví VND), nhắc trong 24 giờ trước hạn và khi quá hạn |
+| Ngân sách | Cộng phần dư tháng trước (rollover, tùy từng ngân sách), ngân sách tổng cả tháng có cảnh báo 80%/100%, dự báo chi cuối tháng và mức chi mỗi ngày còn lại |
+| Lịch chi tiêu | Thống kê → "Lịch chi": heatmap theo ngày (5 mức theo tứ phân vị), chạm một ngày để xem giao dịch |
+| Báo cáo tháng | Thông báo đầu tháng: "Tháng 11 bạn chi 8,2tr, tăng 12% so với tháng trước, nhiều nhất là Ăn uống"; bật/tắt và xem thử trong Cài đặt |
 
 ## 3. Quy ước chung (hợp đồng A.1 – A.4)
 
-- `Constants.TYPE_EXPENSE = 0`, `Constants.TYPE_INCOME = 1`. Tiền là `long` (đồng), ngày là `long` (epoch ms).
+- `Constants.TYPE_EXPENSE = 0`, `Constants.TYPE_INCOME = 1`. Tiền là `long` theo đơn vị nhỏ nhất của loại tiền
+  của ví (đồng, cent), ngày là `long` (epoch ms).
+- `amount` là số tiền gốc của ví (dùng cho số dư từng ví); `amountVnd` là số đã quy đồng lúc ghi. **Mọi tổng hợp**
+  (thống kê, ngân sách, tổng tài sản, CSV) dùng `amountVnd`. `TransactionDao.insert/update` tự điền `amountVnd`
+  theo tỷ giá ví nếu để 0.
 - `Category.isSystem = true` cho danh mục "Chuyển khoản". Truy vấn thống kê và ngân sách phải có `c.isSystem = 0`.
 - `colorCode` là `int` ARGB **có alpha** (ví dụ `0xFFFF7043`).
 - Số dư ví không lưu, luôn tính động: `initialBalance + Σ thu − Σ chi`.

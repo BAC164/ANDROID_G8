@@ -57,6 +57,9 @@ public final class BudgetChecker {
             Log.d(TAG, "Cảnh báo ngân sách (chưa có thông báo hệ thống): " + a.categoryName
                     + " mức " + a.level + " " + a.spent + "/" + a.limit);
 
+    /** Khóa "danh mục" của ngân sách tổng trong BudgetAlertStore (id danh mục thật luôn > 0). */
+    public static final long TOTAL_KEY = 0;
+
     private BudgetChecker() { }
 
     public static void setNotifier(@NonNull Notifier n) { notifier = n; }
@@ -64,8 +67,30 @@ public final class BudgetChecker {
     public static void checkAfterSave(@NonNull Context ctx, @NonNull TransactionEntity t) {
         Context app = ctx.getApplicationContext();
         AppDatabase db = AppDatabase.getInstance(app);
-        Alert alert = evaluate(db, new PrefsLevels(app), t);
+        Levels levels = new PrefsLevels(app);
+        Alert alert = evaluate(db, levels, t);
         if (alert != null) notifier.notifyBudget(app, alert);
+        Alert total = evaluateTotal(db, levels, t, app.getString(com.example.btlandroi.R.string.budget_total_name));
+        if (total != null) notifier.notifyBudget(app, total);
+    }
+
+    /** Ngân sách tổng của tháng (v4): như evaluate() nhưng tính trên mọi khoản chi. */
+    @Nullable
+    public static Alert evaluateTotal(@NonNull AppDatabase db, @NonNull Levels levels,
+                                      @NonNull TransactionEntity t, @NonNull String name) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(t.date);
+        int month = c.get(Calendar.MONTH) + 1;
+        int year = c.get(Calendar.YEAR);
+        com.example.btlandroi.data.entity.MonthBudget mb = db.monthBudgetDao().getSync(year, month);
+        if (mb == null) return null;
+        PeriodUtils.Range r = BudgetRepository.monthRange(month, year);
+        long spent = db.statsDao().sumByTypeSync(com.example.btlandroi.util.Constants.TYPE_EXPENSE, r.from, r.to);
+        int toNotify = BudgetThreshold.levelToNotify(BudgetThreshold.levelOf(spent, mb.amountLimit),
+                levels.get(TOTAL_KEY, month, year));
+        if (toNotify == BudgetThreshold.OK) return null;
+        levels.set(TOTAL_KEY, month, year, toNotify);
+        return new Alert(TOTAL_KEY, name, toNotify, spent, mb.amountLimit, month, year);
     }
 
     /** Nơi lưu mức đã báo; tách ra để test không cần Context. */
@@ -98,13 +123,14 @@ public final class BudgetChecker {
 
         PeriodUtils.Range r = BudgetRepository.monthRange(month, year);
         long spent = dao.spentSync(t.categoryId, r.from, r.to);
-        int current = BudgetThreshold.levelOf(spent, b.amountLimit);
+        long limit = b.amountLimit + BudgetRepository.carrySync(db, b);   // v4: cộng phần dư tháng trước
+        int current = BudgetThreshold.levelOf(spent, limit);
         int last = levels.get(t.categoryId, month, year);
         int toNotify = BudgetThreshold.levelToNotify(current, last);
         if (toNotify == BudgetThreshold.OK) return null;
 
         levels.set(t.categoryId, month, year, toNotify);
         com.example.btlandroi.data.entity.Category cat = db.categoryDao().getByIdSync(t.categoryId);
-        return new Alert(t.categoryId, cat == null ? "" : cat.name, toNotify, spent, b.amountLimit, month, year);
+        return new Alert(t.categoryId, cat == null ? "" : cat.name, toNotify, spent, limit, month, year);
     }
 }

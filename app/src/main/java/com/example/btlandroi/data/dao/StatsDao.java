@@ -39,12 +39,12 @@ public interface StatsDao {
 
     // ------------------------------------------------------------------ 1. Tổng theo loại
 
-    @Query("SELECT COALESCE(SUM(t.amount), 0) FROM transactions t " +
+    @Query("SELECT COALESCE(SUM(t.amountVnd), 0) FROM transactions t " +
            "JOIN categories c ON t.categoryId = c.id " +
            "WHERE t.type = :type AND c.isSystem = 0 AND t.date BETWEEN :from AND :to")
     LiveData<Long> sumByType(int type, long from, long to);
 
-    @Query("SELECT COALESCE(SUM(t.amount), 0) FROM transactions t " +
+    @Query("SELECT COALESCE(SUM(t.amountVnd), 0) FROM transactions t " +
            "JOIN categories c ON t.categoryId = c.id " +
            "WHERE t.type = :type AND c.isSystem = 0 AND t.date BETWEEN :from AND :to")
     long sumByTypeSync(int type, long from, long to);
@@ -52,14 +52,14 @@ public interface StatsDao {
     // ------------------------------------------------------------------ 2. Tổng theo danh mục
 
     @Query("SELECT c.id AS categoryId, c.name AS name, c.iconName AS iconName, " +
-           "c.colorCode AS color, SUM(t.amount) AS total " +
+           "c.colorCode AS color, SUM(t.amountVnd) AS total " +
            "FROM transactions t JOIN categories c ON t.categoryId = c.id " +
            "WHERE t.type = :type AND c.isSystem = 0 AND t.date BETWEEN :from AND :to " +
            "GROUP BY c.id ORDER BY total DESC, c.name ASC")
     LiveData<List<CategoryTotal>> sumByCategory(int type, long from, long to);
 
     @Query("SELECT c.id AS categoryId, c.name AS name, c.iconName AS iconName, " +
-           "c.colorCode AS color, SUM(t.amount) AS total " +
+           "c.colorCode AS color, SUM(t.amountVnd) AS total " +
            "FROM transactions t JOIN categories c ON t.categoryId = c.id " +
            "WHERE t.type = :type AND c.isSystem = 0 AND t.date BETWEEN :from AND :to " +
            "GROUP BY c.id ORDER BY total DESC, c.name ASC")
@@ -68,16 +68,16 @@ public interface StatsDao {
     // ------------------------------------------------------------------ 3. Thu – chi theo tháng
 
     @Query("SELECT strftime('%Y-%m', t.date / 1000, 'unixepoch', 'localtime') AS period, " +
-           "SUM(CASE WHEN t.type = 1 THEN t.amount ELSE 0 END) AS income, " +
-           "SUM(CASE WHEN t.type = 0 THEN t.amount ELSE 0 END) AS expense " +
+           "SUM(CASE WHEN t.type = 1 THEN t.amountVnd ELSE 0 END) AS income, " +
+           "SUM(CASE WHEN t.type = 0 THEN t.amountVnd ELSE 0 END) AS expense " +
            "FROM transactions t JOIN categories c ON t.categoryId = c.id " +
            "WHERE c.isSystem = 0 AND t.date BETWEEN :from AND :to " +
            "GROUP BY period ORDER BY period")
     LiveData<List<MonthTotal>> sumByMonth(long from, long to);
 
     @Query("SELECT strftime('%Y-%m', t.date / 1000, 'unixepoch', 'localtime') AS period, " +
-           "SUM(CASE WHEN t.type = 1 THEN t.amount ELSE 0 END) AS income, " +
-           "SUM(CASE WHEN t.type = 0 THEN t.amount ELSE 0 END) AS expense " +
+           "SUM(CASE WHEN t.type = 1 THEN t.amountVnd ELSE 0 END) AS income, " +
+           "SUM(CASE WHEN t.type = 0 THEN t.amountVnd ELSE 0 END) AS expense " +
            "FROM transactions t JOIN categories c ON t.categoryId = c.id " +
            "WHERE c.isSystem = 0 AND t.date BETWEEN :from AND :to " +
            "GROUP BY period ORDER BY period")
@@ -86,16 +86,16 @@ public interface StatsDao {
     // ------------------------------------------------------------------ 4. Thu – chi theo ngày
 
     @Query("SELECT strftime('%Y-%m-%d', t.date / 1000, 'unixepoch', 'localtime') AS period, " +
-           "SUM(CASE WHEN t.type = 1 THEN t.amount ELSE 0 END) AS income, " +
-           "SUM(CASE WHEN t.type = 0 THEN t.amount ELSE 0 END) AS expense " +
+           "SUM(CASE WHEN t.type = 1 THEN t.amountVnd ELSE 0 END) AS income, " +
+           "SUM(CASE WHEN t.type = 0 THEN t.amountVnd ELSE 0 END) AS expense " +
            "FROM transactions t JOIN categories c ON t.categoryId = c.id " +
            "WHERE c.isSystem = 0 AND t.date BETWEEN :from AND :to " +
            "GROUP BY period ORDER BY period")
     LiveData<List<MonthTotal>> sumByDay(long from, long to);
 
     @Query("SELECT strftime('%Y-%m-%d', t.date / 1000, 'unixepoch', 'localtime') AS period, " +
-           "SUM(CASE WHEN t.type = 1 THEN t.amount ELSE 0 END) AS income, " +
-           "SUM(CASE WHEN t.type = 0 THEN t.amount ELSE 0 END) AS expense " +
+           "SUM(CASE WHEN t.type = 1 THEN t.amountVnd ELSE 0 END) AS income, " +
+           "SUM(CASE WHEN t.type = 0 THEN t.amountVnd ELSE 0 END) AS expense " +
            "FROM transactions t JOIN categories c ON t.categoryId = c.id " +
            "WHERE c.isSystem = 0 AND t.date BETWEEN :from AND :to " +
            "GROUP BY period ORDER BY period")
@@ -107,18 +107,26 @@ public interface StatsDao {
      * Tổng số dư mọi ví = Σ số dư ban đầu + Σ thu − Σ chi (tính động, không lưu cột balance).
      * Ở đây KHÔNG loại "Chuyển khoản": một lần chuyển gồm 1 chi + 1 thu cùng số tiền nên tự triệt tiêu.
      */
-    @Query("SELECT (SELECT COALESCE(SUM(initialBalance), 0) FROM wallets) + " +
-           "(SELECT COALESCE(SUM(CASE WHEN type = 1 THEN amount ELSE -amount END), 0) FROM transactions)")
+    /**
+     * Số dư ban đầu của ví quy ra VND theo tỷ giá hiện tại của ví; giao dịch thì theo amountVnd
+     * (tỷ giá lúc giao dịch). Chuyển khoản giữa hai ví khác loại tiền ghi cùng amountVnd cho
+     * hai nửa nên vẫn triệt tiêu.
+     */
+    String TOTAL_BALANCE = "SELECT (SELECT COALESCE(SUM(CAST(ROUND(initialBalance * rateToVnd / " +
+           "(CASE decimals WHEN 0 THEN 1.0 WHEN 1 THEN 10.0 WHEN 2 THEN 100.0 ELSE 1000.0 END)) AS INTEGER)), 0) FROM wallets) + " +
+           "(SELECT COALESCE(SUM(CASE WHEN type = 1 THEN amountVnd ELSE -amountVnd END), 0) FROM transactions)";
+
+    @Query(TOTAL_BALANCE)
     LiveData<Long> totalBalance();
 
-    @Query("SELECT (SELECT COALESCE(SUM(initialBalance), 0) FROM wallets) + " +
-           "(SELECT COALESCE(SUM(CASE WHEN type = 1 THEN amount ELSE -amount END), 0) FROM transactions)")
+    @Query(TOTAL_BALANCE)
     long totalBalanceSync();
 
     // ------------------------------------------------------------------ 6. Giao dịch gần nhất
 
     @Query("SELECT t.*, c.name AS categoryName, c.iconName AS categoryIcon, " +
-           "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName " +
+           "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName, " +
+           "w.currency AS walletCurrency " +
            "FROM transactions t " +
            "JOIN categories c ON t.categoryId = c.id " +
            "JOIN wallets w ON t.walletId = w.id " +
@@ -137,17 +145,19 @@ public interface StatsDao {
      *           và tên danh mục. LIKE của SQLite chỉ không phân biệt hoa/thường với chữ ASCII.
      */
     @Query("SELECT t.*, c.name AS categoryName, c.iconName AS categoryIcon, " +
-           "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName " +
+           "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName, " +
+           "w.currency AS walletCurrency " +
            "FROM transactions t " +
            "JOIN categories c ON t.categoryId = c.id " +
            "JOIN wallets w ON t.walletId = w.id " +
            "WHERE (:kw IS NULL OR t.note LIKE '%' || :kw || '%' ESCAPE '\\' " +
-           "                 OR c.name LIKE '%' || :kw || '%' ESCAPE '\\') " +
+           "                 OR c.name LIKE '%' || :kw || '%' ESCAPE '\\' " +
+           "                 OR t.tags LIKE '%' || :kw || '%' ESCAPE '\\') " +
            "AND (:type IS NULL OR t.type = :type) " +
            "AND (:categoryId IS NULL OR t.categoryId = :categoryId) " +
            "AND (:walletId IS NULL OR t.walletId = :walletId) " +
-           "AND (:minAmount IS NULL OR t.amount >= :minAmount) " +
-           "AND (:maxAmount IS NULL OR t.amount <= :maxAmount) " +
+           "AND (:minAmount IS NULL OR t.amountVnd >= :minAmount) " +
+           "AND (:maxAmount IS NULL OR t.amountVnd <= :maxAmount) " +
            "AND (:from IS NULL OR t.date >= :from) " +
            "AND (:to IS NULL OR t.date <= :to) " +
            "ORDER BY t.date DESC, t.id DESC LIMIT :limit")
@@ -158,17 +168,19 @@ public interface StatsDao {
 
     /** Giống search() nhưng đồng bộ và không giới hạn số dòng: dùng khi xuất CSV. */
     @Query("SELECT t.*, c.name AS categoryName, c.iconName AS categoryIcon, " +
-           "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName " +
+           "c.colorCode AS categoryColor, c.isSystem AS categoryIsSystem, w.name AS walletName, " +
+           "w.currency AS walletCurrency " +
            "FROM transactions t " +
            "JOIN categories c ON t.categoryId = c.id " +
            "JOIN wallets w ON t.walletId = w.id " +
            "WHERE (:kw IS NULL OR t.note LIKE '%' || :kw || '%' ESCAPE '\\' " +
-           "                 OR c.name LIKE '%' || :kw || '%' ESCAPE '\\') " +
+           "                 OR c.name LIKE '%' || :kw || '%' ESCAPE '\\' " +
+           "                 OR t.tags LIKE '%' || :kw || '%' ESCAPE '\\') " +
            "AND (:type IS NULL OR t.type = :type) " +
            "AND (:categoryId IS NULL OR t.categoryId = :categoryId) " +
            "AND (:walletId IS NULL OR t.walletId = :walletId) " +
-           "AND (:minAmount IS NULL OR t.amount >= :minAmount) " +
-           "AND (:maxAmount IS NULL OR t.amount <= :maxAmount) " +
+           "AND (:minAmount IS NULL OR t.amountVnd >= :minAmount) " +
+           "AND (:maxAmount IS NULL OR t.amountVnd <= :maxAmount) " +
            "AND (:from IS NULL OR t.date >= :from) " +
            "AND (:to IS NULL OR t.date <= :to) " +
            "ORDER BY t.date DESC, t.id DESC")

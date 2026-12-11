@@ -27,6 +27,12 @@ public final class NotificationHelper {
 
     public static final String CHANNEL_REMINDER = "reminder";
     public static final String CHANNEL_BUDGET = "budget";
+    /** Kênh của bản 2.0: hạn trả nợ, báo cáo cuối tháng. */
+    public static final String CHANNEL_INSIGHT = "insight";
+
+    /** Thông báo hạn trả nợ: 3000 + id khoản nợ. */
+    private static final int ID_DEBT_BASE = 3000;
+    public static final int ID_MONTHLY_REPORT = 2;
 
     public static final int ID_REMINDER = 1;
     /** Thông báo ngân sách: 1000 + id danh mục để mỗi danh mục có thông báo riêng. */
@@ -45,8 +51,12 @@ public final class NotificationHelper {
         NotificationChannel budget = new NotificationChannel(CHANNEL_BUDGET,
                 ctx.getString(R.string.channel_budget_name), NotificationManager.IMPORTANCE_HIGH);
         budget.setDescription(ctx.getString(R.string.channel_budget_desc));
+        NotificationChannel insight = new NotificationChannel(CHANNEL_INSIGHT,
+                ctx.getString(R.string.channel_insight_name), NotificationManager.IMPORTANCE_DEFAULT);
+        insight.setDescription(ctx.getString(R.string.channel_insight_desc));
         nm.createNotificationChannel(reminder);
         nm.createNotificationChannel(budget);
+        nm.createNotificationChannel(insight);
     }
 
     /** App có được phép đăng thông báo không (quyền runtime từ Android 13 và cài đặt hệ thống). */
@@ -88,6 +98,23 @@ public final class NotificationHelper {
         } catch (SecurityException ignored) {
             // Quyền bị thu hồi giữa chừng: bỏ qua, không làm hỏng luồng lưu giao dịch.
         }
+    }
+
+    /** Hạn trả nợ: sắp đến hạn (trong 24 giờ) hoặc đã quá hạn. */
+    public static void showDebtDue(@NonNull Context ctx, @NonNull com.example.btlandroi.data.model.DebtWithPaid d,
+                                   boolean overdue) {
+        boolean lend = d.debt.direction == com.example.btlandroi.data.entity.Debt.LEND;
+        String amount = CurrencyFormatter.format(d.remaining());
+        String title = ctx.getString(overdue ? R.string.notif_debt_overdue_title : R.string.notif_debt_due_title,
+                d.debt.person);
+        String text = ctx.getString(lend ? R.string.notif_debt_lend_text : R.string.notif_debt_borrow_text,
+                d.debt.person, amount);
+        post(ctx, ID_DEBT_BASE + (int) d.debt.id, CHANNEL_INSIGHT, title, text);
+    }
+
+    /** Báo cáo cuối tháng (InsightChecks). */
+    public static void showMonthlyReport(@NonNull Context ctx, @NonNull String title, @NonNull String text) {
+        post(ctx, ID_MONTHLY_REPORT, CHANNEL_INSIGHT, title, text);
     }
 
     public static void showReminder(@NonNull Context ctx) {

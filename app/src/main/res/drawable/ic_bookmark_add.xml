@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dấu trang có dấu cộng: "Lưu làm mẫu". -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?attr/colorOnSurface"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M5,3h9v2H7v12.9l5,-2.15 5,2.15V11h2v10l-7,-3 -7,3V3z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M18,2h2v3h3v2h-3v3h-2V7h-3V5h3z" />
+</vector>

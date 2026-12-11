@@ -40,6 +40,9 @@ public class DataResetRepository {
         db.clearAllTables();
         DefaultData.seed(db);
         // Cờ "đã cảnh báo ngân sách" gắn với dữ liệu cũ nên cũng phải xóa.
-        if (app != null) com.example.btlandroi.notification.BudgetAlertStore.clearAll(app);
+        if (app != null) {
+            com.example.btlandroi.notification.BudgetAlertStore.clearAll(app);
+            com.example.btlandroi.insight.InsightStore.clearAll(app);
+        }
     }
 }

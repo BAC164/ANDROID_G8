@@ -48,6 +48,10 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public final LiveData<List<Wallet>> wallets;
 
     private long editingId;
+    /** Liên kết vay nợ của giao dịch đang sửa (giữ nguyên khi lưu). */
+    private long editingDebtId;
+    /** Thẻ gần đây để gợi ý dưới ô Thẻ. */
+    private final MutableLiveData<List<String>> recentTags = new MutableLiveData<>();
     private boolean started;
     @Nullable private Long categoryId;
     @Nullable private Long walletId;
@@ -75,6 +79,7 @@ public class TransactionEditViewModel extends AndroidViewModel {
             TransactionForm f = TransactionForm.from(t);
             categoryId = f.categoryId;
             walletId = f.walletId;
+            editingDebtId = f.debtId;
             type.postValue(f.type);
             date.postValue(f.date);
             loaded.postValue(f);
@@ -97,6 +102,13 @@ public class TransactionEditViewModel extends AndroidViewModel {
     public LiveData<TransactionForm> getLoaded() { return loaded; }
 
     public LiveData<Long> getNegativeWarning() { return negativeWarning; }
+
+    public LiveData<List<String>> getRecentTags() {
+        if (recentTags.getValue() == null) {
+            repo.loadRecentTags(8, recentTags::postValue);
+        }
+        return recentTags;
+    }
 
     public void consumeNegativeWarning() { negativeWarning.setValue(null); }
 
@@ -129,19 +141,71 @@ public class TransactionEditViewModel extends AndroidViewModel {
         save(amountText, note, false);
     }
 
-    /** @param balanceConfirmed true khi người dùng đã đồng ý lưu dù ví sẽ âm. */
-    public void save(@Nullable String amountText, @Nullable String note, boolean balanceConfirmed) {
-        if (status.getValue() == Status.SAVING || status.getValue() == Status.SAVED) return;
+    @Nullable private String tagsText;
+    private int decimals;
+    private double rateToVnd;
+    /** Ví đã điền sẵn tỷ giá (giữ qua xoay màn hình để không ghi đè tỷ giá người dùng sửa). */
+    public long rateWalletId = -1;
 
+    /** Số chữ số lẻ của ví đang chọn và tỷ giá (0 = ví VND / dùng tỷ giá của ví). */
+    public void setCurrencyInput(int decimals, double rateToVnd) {
+        this.decimals = decimals;
+        this.rateToVnd = rateToVnd;
+    }
+
+    /** Gọi trước save()/saveAsTemplate() để truyền nội dung ô Thẻ. */
+    public void setTagsText(@Nullable String tags) { tagsText = tags; }
+
+    /** Form từ trạng thái hiện tại; null-safe cho mọi trường. */
+    @NonNull
+    TransactionForm buildForm(@Nullable String amountText, @Nullable String note) {
         TransactionForm f = new TransactionForm();
         f.id = editingId;
         Integer t = type.getValue();
         f.type = t == null ? Constants.TYPE_EXPENSE : t;
         f.amountText = amountText;
+        f.decimals = decimals;
+        f.rateToVnd = rateToVnd;
         f.categoryId = categoryId;
         f.walletId = walletId;
         f.date = date.getValue();
         f.note = note;
+        f.tags = tagsText;
+        f.debtId = editingDebtId;
+        return f;
+    }
+
+    /**
+     * Lưu nội dung form thành mẫu giao dịch (không lưu giao dịch). Form chưa hợp lệ thì hiện lỗi
+     * như khi bấm Lưu và trả false.
+     */
+    public boolean validateForTemplate(@Nullable String amountText, @Nullable String note) {
+        TransactionForm.Result r = buildForm(amountText, note).validate();
+        errors.setValue(r);
+        return r.isValid();
+    }
+
+    public void saveAsTemplate(@NonNull String name, @Nullable String amountText, @Nullable String note,
+                               @NonNull java.util.function.Consumer<Integer> cb) {
+        TransactionForm f = buildForm(amountText, note);
+        if (!f.validate().isValid()) return;
+        TransactionEntity e = f.toEntity();
+        com.example.btlandroi.data.entity.Template tp = new com.example.btlandroi.data.entity.Template();
+        tp.name = name;
+        tp.type = e.type;
+        tp.amount = e.amount;
+        tp.categoryId = e.categoryId;
+        tp.walletId = e.walletId;
+        tp.note = e.note;
+        tp.tags = e.tags;
+        new com.example.btlandroi.data.repository.TemplateRepository(getApplication()).save(tp, cb);
+    }
+
+    /** @param balanceConfirmed true khi người dùng đã đồng ý lưu dù ví sẽ âm. */
+    public void save(@Nullable String amountText, @Nullable String note, boolean balanceConfirmed) {
+        if (status.getValue() == Status.SAVING || status.getValue() == Status.SAVED) return;
+
+        TransactionForm f = buildForm(amountText, note);
 
         TransactionForm.Result r = f.validate();
         errors.setValue(r);

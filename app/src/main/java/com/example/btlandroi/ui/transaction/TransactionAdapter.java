@@ -149,9 +149,10 @@ public class TransactionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         StringBuilder sub = new StringBuilder(when);
         if (d.walletName != null) sub.append(" · ").append(d.walletName);
         if (!note.isEmpty()) sub.append(" · ").append(note);
+        if (d.transaction.tags != null && !d.transaction.tags.isEmpty()) sub.append(" · ").append(d.transaction.tags);
         h.b.tvSubtitle.setText(sub);
 
-        String amount = CurrencyFormatter.format(d.transaction.amount);
+        String amount = CurrencyFormatter.format(d.transaction.amount, d.walletCurrency);
         h.b.tvAmount.setText(income ? "+" + amount : "-" + amount);
         h.b.tvAmount.setTextColor(ContextCompat.getColor(ctx, income ? R.color.income : R.color.expense));
 

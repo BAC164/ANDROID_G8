@@ -2,9 +2,7 @@ package com.example.btlandroi.ui.transaction;
 
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextWatcher;
-import android.text.method.DigitsKeyListener;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -52,6 +50,7 @@ public class TransactionEditFragment extends Fragment {
     private TransactionEditViewModel vm;
     private List<Category> categories = Collections.emptyList();
     private List<Wallet> wallets = Collections.emptyList();
+    private AmountInput.Watcher amountWatcher;
 
     /** Điểm vào duy nhất cho mọi màn hình (TV3 dùng ở Tổng quan và Tìm kiếm). id = 0: thêm mới. */
     public static void open(@NonNull NavController nav, long transactionId) {
@@ -76,6 +75,17 @@ public class TransactionEditFragment extends Fragment {
 
         binding.toolbar.setTitle(vm.isEditMode() ? R.string.transaction_title_edit : R.string.transaction_title_add);
         binding.toolbar.setNavigationOnClickListener(v -> navigateUp());
+        binding.toolbar.inflateMenu(R.menu.menu_transaction_edit);
+        binding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_save_template) {
+                askTemplateName();
+                return true;
+            }
+            return false;
+        });
+
+        // --- Thẻ: gợi ý các thẻ dùng gần đây, chạm để thêm
+        vm.getRecentTags().observe(getViewLifecycleOwner(), this::renderTagSuggestions);
 
         // --- Loại thu/chi
         binding.toggleType.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
@@ -87,12 +97,11 @@ public class TransactionEditFragment extends Fragment {
             if (binding.toggleType.getCheckedButtonId() != want) binding.toggleType.check(want);
         });
 
-        // --- Số tiền
-        // Cho phép ký tự '.' (do Watcher chèn) nhưng vẫn mở BÀN PHÍM SỐ: setRawInputType chỉ đổi
-        // loại bàn phím, không thay KeyListener (android:digits trong XML sẽ ép về bàn phím chữ).
-        binding.etAmount.setKeyListener(DigitsKeyListener.getInstance("0123456789."));
-        binding.etAmount.setRawInputType(InputType.TYPE_CLASS_NUMBER);
-        binding.etAmount.addTextChangedListener(new AmountInput.Watcher(binding.etAmount));
+        // --- Số tiền: máy tính (50k+35k, 1,5tr), hàng phím tắt và kết quả tạm tính dưới ô
+        amountWatcher = AmountInput.attach(binding.etAmount);
+        AmountInput.showPreview(binding.tilAmount, amountWatcher, getString(R.string.calc_hint));
+        binding.tilAmount.setHelperText(getString(R.string.calc_hint));
+        setupCalcKeys();
         binding.etAmount.addTextChangedListener(clearErrorOnEdit(binding.tilAmount));
         binding.etNote.addTextChangedListener(clearErrorOnEdit(binding.tilNote));
 
@@ -123,11 +132,20 @@ public class TransactionEditFragment extends Fragment {
             }
             renderWallet();
             binding.tilWallet.setHelperText(wallets.isEmpty() ? getString(R.string.transaction_no_wallet) : null);
+            applyCurrency();
         });
         binding.actvWallet.setOnItemClickListener((p, v, pos, rowId) -> {
             vm.setWalletId(wallets.get(pos).id);
             binding.tilWallet.setError(null);
+            applyCurrency();
         });
+        android.text.TextWatcher rateHint = new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(android.text.Editable e) { updateRateHelper(); }
+        };
+        binding.etRate.addTextChangedListener(rateHint);
+        binding.etAmount.addTextChangedListener(rateHint);
 
         // --- Ngày giờ
         vm.getDate().observe(getViewLifecycleOwner(), this::renderDate);
@@ -138,25 +156,35 @@ public class TransactionEditFragment extends Fragment {
         // --- Chế độ sửa: điền dữ liệu cũ một lần
         vm.getLoaded().observe(getViewLifecycleOwner(), f -> {
             if (f == null) return;
-            binding.etAmount.setText(f.amountText);
+            pendingAmount = f.amountMinor;
+            pendingAmountVnd = f.amountVnd;
+            applyCurrency();
             binding.etNote.setText(f.note);
+            binding.etTags.setText(f.tags == null ? "" : f.tags + " ");
             renderCategory();
             renderWallet();
             vm.consumeLoaded();
         });
 
         // --- Lưu
-        binding.btnSave.setOnClickListener(v -> vm.save(
-                text(binding.etAmount.getText()), text(binding.etNote.getText())));
+        binding.btnSave.setOnClickListener(v -> {
+            if (!prepareCurrency(true)) return;
+            vm.setTagsText(text(binding.etTags.getText()));
+            vm.save(text(binding.etAmount.getText()), text(binding.etNote.getText()));
+        });
         vm.getNegativeWarning().observe(getViewLifecycleOwner(), projected -> {
             if (projected == null) return;
             vm.consumeNegativeWarning();
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.transaction_negative_title)
                     .setMessage(getString(R.string.transaction_negative_message,
-                            com.example.btlandroi.util.CurrencyFormatter.format(-projected)))
-                    .setPositiveButton(R.string.transaction_negative_confirm, (dlg, w) -> vm.save(
-                            text(binding.etAmount.getText()), text(binding.etNote.getText()), true))
+                            com.example.btlandroi.util.CurrencyFormatter.format(-projected,
+                                    selectedWallet() == null ? null : selectedWallet().currency)))
+                    .setPositiveButton(R.string.transaction_negative_confirm, (dlg, w) -> {
+                        if (!prepareCurrency(true)) return;
+                        vm.setTagsText(text(binding.etTags.getText()));
+                        vm.save(text(binding.etAmount.getText()), text(binding.etNote.getText()), true);
+                    })
                     .setNegativeButton(R.string.common_cancel, null)
                     .show();
         });
@@ -171,6 +199,77 @@ public class TransactionEditFragment extends Fragment {
         String name = "";
         for (Category c : categories) if (id != null && c.id == id) name = c.name;
         binding.actvCategory.setText(name, false);
+    }
+
+    // ------------------------------------------------------------------ Loại tiền (v4)
+
+    /** Chế độ sửa: số tiền cũ chờ biết ví (để định dạng đúng số chữ số lẻ); -1 = không chờ. */
+    private long pendingAmount = -1, pendingAmountVnd;
+
+    @Nullable
+    private Wallet selectedWallet() {
+        Long id = vm.getWalletId();
+        if (id == null) return null;
+        for (Wallet w : wallets) if (w.id == id) return w;
+        return null;
+    }
+
+    /** Theo ví đang chọn: số chữ số lẻ, ký hiệu tiền, ô tỷ giá (chỉ ví ngoại tệ). */
+    private void applyCurrency() {
+        if (binding == null || amountWatcher == null) return;
+        Wallet w = selectedWallet();
+        if (w == null) return;
+        boolean foreign = !com.example.btlandroi.util.Currencies.isVnd(w.currency);
+        amountWatcher.setDecimals(w.decimals);
+        binding.tilAmount.setSuffixText(com.example.btlandroi.util.Currencies.symbol(w.currency));
+        binding.tilRate.setVisibility(foreign ? View.VISIBLE : View.GONE);
+        binding.tilRate.setPrefixText("1 " + w.currency + " =");
+        if (pendingAmount >= 0) {
+            AmountInput.setAmount(binding.etAmount, pendingAmount, w.decimals);
+            if (foreign) {
+                binding.etRate.setText(com.example.btlandroi.util.Currencies.formatRate(
+                        com.example.btlandroi.util.Currencies.impliedRate(pendingAmount, pendingAmountVnd, w.decimals)));
+            }
+            pendingAmount = -1;
+            vm.rateWalletId = w.id;
+        } else if (vm.rateWalletId != w.id && !(vm.isEditMode() && vm.rateWalletId == -1)) {
+            vm.rateWalletId = w.id;
+            if (foreign) binding.etRate.setText(com.example.btlandroi.util.Currencies.formatRate(w.rateToVnd));
+        }
+        updateRateHelper();
+    }
+
+    /** "≈ 262.500 ₫" dưới ô tỷ giá. */
+    private void updateRateHelper() {
+        if (binding == null || binding.tilRate.getVisibility() != View.VISIBLE) return;
+        Wallet w = selectedWallet();
+        if (w == null) return;
+        double rate = com.example.btlandroi.util.Currencies.parseRate(binding.etRate.getText());
+        Long amount = AmountInput.parse(binding.etAmount.getText(), w.decimals);
+        binding.tilRate.setError(null);
+        binding.tilRate.setHelperText(rate > 0 && amount != null && amount > 0
+                ? getString(R.string.transaction_rate_preview, com.example.btlandroi.util.CurrencyFormatter.format(
+                        com.example.btlandroi.util.Currencies.toVnd(amount, w.decimals, rate)))
+                : getString(R.string.transaction_rate_helper));
+    }
+
+    /** Chuyển số chữ số lẻ và tỷ giá cho ViewModel; tỷ giá sai thì báo lỗi và trả false. */
+    private boolean prepareCurrency(boolean requireRate) {
+        Wallet w = selectedWallet();
+        int dec = w == null ? 0 : w.decimals;
+        double rate = 0;
+        if (w != null && !com.example.btlandroi.util.Currencies.isVnd(w.currency)) {
+            rate = com.example.btlandroi.util.Currencies.parseRate(binding.etRate.getText());
+            if (rate <= 0) {
+                if (requireRate) {
+                    binding.tilRate.setError(getString(R.string.wallet_error_rate));
+                    return false;
+                }
+                rate = 0;
+            }
+        }
+        vm.setCurrencyInput(dec, rate);
+        return true;
     }
 
     private void renderWallet() {
@@ -195,6 +294,7 @@ public class TransactionEditFragment extends Fragment {
         setError(binding.tilAmount, r.amount == null ? 0
                 : r.amount == TransactionForm.Error.REQUIRED ? R.string.transaction_error_amount_required
                 : r.amount == TransactionForm.Error.TOO_LARGE ? R.string.transaction_error_amount_too_large
+                : r.amount == TransactionForm.Error.INVALID ? R.string.calc_error_invalid
                 : R.string.transaction_error_amount_positive);
         setError(binding.tilCategory, r.category == null ? 0 : R.string.transaction_error_category_required);
         setError(binding.tilWallet, r.wallet == null ? 0 : R.string.transaction_error_wallet_required);
@@ -289,6 +389,80 @@ public class TransactionEditFragment extends Fragment {
             cur.set(Calendar.MILLISECOND, 0);
             vm.setDate(cur.getTimeInMillis());
         });
+    }
+
+    // ------------------------------------------------------------------ Thẻ, mẫu giao dịch
+
+    private void renderTagSuggestions(@Nullable List<String> tags) {
+        binding.chipsTags.removeAllViews();
+        boolean any = tags != null && !tags.isEmpty();
+        binding.scrollTags.setVisibility(any ? View.VISIBLE : View.GONE);
+        if (!any) return;
+        for (String t : tags) {
+            com.google.android.material.chip.Chip chip = new com.google.android.material.chip.Chip(requireContext());
+            chip.setText("#" + t);
+            chip.setOnClickListener(v -> {
+                String s = com.example.btlandroi.util.Tags.append(text(binding.etTags.getText()), t);
+                binding.etTags.setText(s);
+                binding.etTags.setSelection(s.length());
+            });
+            binding.chipsTags.addView(chip);
+        }
+    }
+
+    /** Hỏi tên mẫu (mặc định: ghi chú hoặc tên danh mục) rồi lưu nội dung form thành mẫu. */
+    private void askTemplateName() {
+        amountWatcher.evaluateNow();
+        prepareCurrency(false);
+        vm.setTagsText(text(binding.etTags.getText()));
+        String amount = text(binding.etAmount.getText());
+        String note = text(binding.etNote.getText());
+        if (!vm.validateForTemplate(amount, note)) return;
+        String suggestion = note != null && !note.trim().isEmpty()
+                ? note.trim() : binding.actvCategory.getText().toString();
+        android.widget.EditText input = new android.widget.EditText(requireContext());
+        input.setText(suggestion);
+        input.setSelectAllOnFocus(true);
+        input.setSingleLine(true);
+        android.widget.FrameLayout box = new android.widget.FrameLayout(requireContext());
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.template_save_title)
+                .setMessage(R.string.template_save_message)
+                .setView(box)
+                .setPositiveButton(R.string.common_save, (d, w) -> vm.saveAsTemplate(
+                        input.getText().toString(), amount, note, err -> {
+                            if (binding == null) return;
+                            Snackbar.make(binding.getRoot(), err == 0 ? R.string.template_saved : err,
+                                    Snackbar.LENGTH_SHORT).show();
+                        }))
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+    }
+
+    // ------------------------------------------------------------------ Phím tắt máy tính
+
+    /** Mỗi chip chèn một phép tính/hậu tố vào vị trí con trỏ; "=" tính ra kết quả ngay. */
+    private void setupCalcKeys() {
+        int[] ids = {R.id.keyPlus, R.id.keyMinus, R.id.keyTimes, R.id.keyDivide,
+                R.id.keyThousand, R.id.keyK, R.id.keyTr};
+        String[] inserts = {"+", "-", "×", "÷", "000", "k", "tr"};
+        for (int i = 0; i < ids.length; i++) {
+            String ins = inserts[i];
+            binding.getRoot().findViewById(ids[i]).setOnClickListener(v -> insertAtCursor(ins));
+        }
+        binding.keyEquals.setOnClickListener(v -> amountWatcher.evaluateNow());
+    }
+
+    private void insertAtCursor(@NonNull String text) {
+        android.text.Editable e = binding.etAmount.getText();
+        if (e == null) return;
+        int start = Math.max(0, binding.etAmount.getSelectionStart());
+        int end = Math.max(0, binding.etAmount.getSelectionEnd());
+        e.replace(Math.min(start, end), Math.max(start, end), text);
+        binding.etAmount.requestFocus();
     }
 
     // ------------------------------------------------------------------ Tiện ích

@@ -39,6 +39,42 @@
             android:inputType="none" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- Loại tiền và tỷ giá (v4) -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilCurrency"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="@string/wallet_currency">
+
+        <AutoCompleteTextView
+            android:id="@+id/actCurrency"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="none" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilRate"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="@string/wallet_rate"
+        android:visibility="gone"
+        app:helperText="@string/wallet_rate_helper"
+        app:suffixText="₫">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etRate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:digits="0123456789.,"
+            android:inputType="numberDecimal"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilBalance"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"

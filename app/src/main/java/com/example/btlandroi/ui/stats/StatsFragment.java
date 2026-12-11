@@ -74,6 +74,8 @@ public class StatsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         vm = new ViewModelProvider(this).get(StatsViewModel.class);
+        binding.btnCalendar.setOnClickListener(v -> androidx.navigation.Navigation.findNavController(v)
+                .navigate(R.id.action_stats_to_calendar));
 
         // --- Bộ chọn kỳ
         binding.periodSelector.setFragmentManager(getChildFragmentManager());

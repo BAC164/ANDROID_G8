@@ -78,6 +78,19 @@ public class TransactionRepository {
         });
     }
 
+    /** Thẻ dùng nhiều gần đây (tối đa {@code limit}), đọc ở luồng nền; callback ở luồng nền. */
+    public void loadRecentTags(int limit, Consumer<List<String>> cb) {
+        AppExecutors.diskIO().execute(() -> {
+            List<String> out = new java.util.ArrayList<>();
+            for (com.example.btlandroi.util.TagStats.Total t
+                    : com.example.btlandroi.util.TagStats.aggregate(dao.recentTagRowsSync())) {
+                if (out.size() >= limit) break;
+                out.add(t.tag);
+            }
+            cb.accept(out);
+        });
+    }
+
     // ------------------------------------------------------------------ Đọc
 
     /** Hợp đồng A.4. */

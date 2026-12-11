@@ -32,7 +32,8 @@ public class HomeViewModel extends AndroidViewModel {
     private final StatsRepository repo;
     private final MutableLiveData<Range> month = new MutableLiveData<>();
 
-    public final LiveData<String> monthLabel;
+    /** Tháng đang xem. Fragment tự định dạng nhãn để nhãn theo ngôn ngữ hiện tại. */
+    public final LiveData<Range> currentMonth;
     public final LiveData<Long> income;
     public final LiveData<Long> expense;
     /** Chênh lệch thu − chi của tháng đang xem (có thể âm). */
@@ -50,7 +51,7 @@ public class HomeViewModel extends AndroidViewModel {
         this.repo = repo;
         month.setValue(PeriodUtils.of(PeriodType.MONTH, System.currentTimeMillis()));
 
-        monthLabel = Transformations.map(month, r -> PeriodUtils.label(PeriodType.MONTH, r));
+        currentMonth = month;
         income = Transformations.switchMap(month,
                 r -> repo.sumByType(Constants.TYPE_INCOME, r.from, r.to));
         expense = Transformations.switchMap(month,

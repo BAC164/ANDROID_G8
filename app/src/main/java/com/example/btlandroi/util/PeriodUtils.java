@@ -219,9 +219,17 @@ public final class PeriodUtils {
     }
 
     /** Nhãn ngắn cho trục X: "2026-11" → "T11", "2026-11-30" → "30/11". */
-    public static String shortLabel(String key) {
+    public static String shortLabel(String key) { return shortLabel(key, "T%1$d"); }
+
+    /**
+     * Như {@link #shortLabel(String)}, với mẫu nhãn tháng lấy từ strings.xml để dịch được.
+     * Đối số của mẫu: %1$d = tháng, %2$d = hai số cuối của năm.
+     */
+    public static String shortLabel(String key, String monthFormat) {
         String[] p = key.split("-");
-        if (p.length == 2) return "T" + Integer.parseInt(p[1]);
+        if (p.length == 2) {
+            return String.format(Locale.ROOT, monthFormat, Integer.parseInt(p[1]), Integer.parseInt(p[0]) % 100);
+        }
         return p[2] + "/" + p[1];
     }
 
@@ -229,14 +237,22 @@ public final class PeriodUtils {
 
     /** Nhãn tiếng Việt của kỳ, ví dụ "Tháng 11/2026", "23/11 – 29/11/2026". */
     public static String label(PeriodType type, Range r, TimeZone tz) {
+        return label(type, r, tz, "Tháng %1$d/%2$d", "Năm %1$d");
+    }
+
+    /**
+     * Như {@link #label(PeriodType, Range, TimeZone)}, với mẫu nhãn tháng và năm lấy từ strings.xml
+     * để dịch được. monthFormat: %1$d = tháng, %2$d = năm. yearFormat: %1$d = năm.
+     */
+    public static String label(PeriodType type, Range r, TimeZone tz, String monthFormat, String yearFormat) {
         Calendar a = cal(r.from, tz), b = cal(r.to, tz);
         switch (type) {
             case DAY:
                 return dmy(a);
             case MONTH:
-                return String.format(Locale.ROOT, "Tháng %d/%d", a.get(Calendar.MONTH) + 1, a.get(Calendar.YEAR));
+                return String.format(Locale.ROOT, monthFormat, a.get(Calendar.MONTH) + 1, a.get(Calendar.YEAR));
             case YEAR:
-                return "Năm " + a.get(Calendar.YEAR);
+                return String.format(Locale.ROOT, yearFormat, a.get(Calendar.YEAR));
             case WEEK:
             case CUSTOM:
             default:

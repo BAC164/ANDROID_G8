@@ -84,7 +84,7 @@ public class PeriodSelectorView extends LinearLayout {
 
     private void render() {
         binding.btnType.setText(typeLabel(type));
-        binding.tvRange.setText(PeriodUtils.label(type, range));
+        binding.tvRange.setText(com.example.btlandroi.util.PeriodLabels.label(getContext(), type, range));
     }
 
     private int typeLabel(PeriodType t) {

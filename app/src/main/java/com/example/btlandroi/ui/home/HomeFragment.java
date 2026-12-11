@@ -49,8 +49,9 @@ public class HomeFragment extends Fragment {
         binding.btnPrevMonth.setOnClickListener(v -> vm.previousMonth());
         binding.btnNextMonth.setOnClickListener(v -> vm.nextMonth());
         binding.chipThisMonth.setOnClickListener(v -> vm.goToCurrentMonth());
-        vm.monthLabel.observe(getViewLifecycleOwner(), label -> {
-            binding.tvMonth.setText(label);
+        vm.currentMonth.observe(getViewLifecycleOwner(), range -> {
+            binding.tvMonth.setText(com.example.btlandroi.util.PeriodLabels.label(
+                    requireContext(), com.example.btlandroi.util.PeriodUtils.PeriodType.MONTH, range));
             binding.chipThisMonth.setVisibility(vm.isCurrentMonth() ? View.GONE : View.VISIBLE);
         });
 

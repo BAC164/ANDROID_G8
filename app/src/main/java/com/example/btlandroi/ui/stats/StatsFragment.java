@@ -36,6 +36,7 @@ import com.example.btlandroi.databinding.FragmentStatsBinding;
 import com.example.btlandroi.ui.search.SearchFilter;
 import com.example.btlandroi.util.Constants;
 import com.example.btlandroi.util.CurrencyFormatter;
+import com.example.btlandroi.util.PeriodLabels;
 import com.example.btlandroi.util.PeriodUtils;
 import com.example.btlandroi.util.StatsMath;
 
@@ -214,7 +215,7 @@ public class StatsFragment extends Fragment {
             @Override public String getAxisLabel(float value, AxisBase axis) {
                 int i = (int) Math.floor(value);
                 if (i < 0 || i >= currentBars.size()) return "";
-                return PeriodUtils.shortLabel(currentBars.get(i).period);
+                return PeriodLabels.shortLabel(requireContext(), currentBars.get(i).period);
             }
         });
 
@@ -230,7 +231,7 @@ public class StatsFragment extends Fragment {
                 if (idx instanceof Integer && (Integer) idx < currentBars.size()) {
                     MonthTotal m = currentBars.get((Integer) idx);
                     binding.tvBarDetail.setText(getString(R.string.stats_bar_detail,
-                            PeriodUtils.shortLabel(m.period),
+                            PeriodLabels.shortLabel(requireContext(), m.period),
                             CurrencyFormatter.format(m.income), CurrencyFormatter.format(m.expense)));
                 }
             }

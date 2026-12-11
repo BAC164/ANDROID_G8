@@ -161,6 +161,13 @@ public class PeriodUtilsTest {
         assertEquals("Năm 2026", PeriodUtils.label(PeriodType.YEAR, PeriodUtils.of(PeriodType.YEAR, t(2026, 11, 5), VN), VN));
         assertEquals("30/11/2026", PeriodUtils.label(PeriodType.DAY, PeriodUtils.of(PeriodType.DAY, t(2026, 11, 30), VN), VN));
         assertEquals("T11", PeriodUtils.shortLabel("2026-11"));
+        // Mẫu tiếng Anh lấy từ values-en
+        assertEquals("Month 11/2026", PeriodUtils.label(PeriodType.MONTH,
+                PeriodUtils.of(PeriodType.MONTH, t(2026, 11, 5), VN), VN, "Month %1$d/%2$d", "Year %1$d"));
+        assertEquals("Year 2026", PeriodUtils.label(PeriodType.YEAR,
+                PeriodUtils.of(PeriodType.YEAR, t(2026, 11, 5), VN), VN, "Month %1$d/%2$d", "Year %1$d"));
+        assertEquals("11/26", PeriodUtils.shortLabel("2026-11", "%1$d/%2$02d"));
+        assertEquals("01/07", PeriodUtils.shortLabel("2007-01", "%1$02d/%2$02d"));
         assertEquals("05/11", PeriodUtils.shortLabel("2026-11-05"));
         assertEquals("30/11/2026 14:05", PeriodUtils.formatDateTime(t(2026, 11, 30, 14, 5, 0, 0), VN));
     }

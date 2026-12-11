@@ -3,6 +3,15 @@
     <string name="settings_dynamic">Màu theo hình nền (Material You)</string>
     <string name="settings_dynamic_desc">Chỉ có trên Android 12 trở lên</string>
     <string name="settings_dynamic_restart">Đóng và mở lại app để áp dụng màu mới</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <!-- Nhãn kỳ: %1$d = tháng, %2$d = năm (nhãn ngắn trên trục biểu đồ: %2$d = 2 số cuối của năm) -->
+    <string name="period_month_label">Tháng %1$d/%2$d</string>
+    <string name="period_year_label">Năm %1$d</string>
+    <string name="period_month_short">T%1$d</string>
+    <string name="settings_language_system">Theo hệ thống</string>
+    <!-- Tên ngôn ngữ luôn viết bằng chính ngôn ngữ đó, không dịch. -->
+    <string name="settings_language_vi" translatable="false">Tiếng Việt</string>
+    <string name="settings_language_en" translatable="false">English</string>
     <string name="onboard_next">Tiếp</string>
     <string name="onboard_skip">Bỏ qua</string>
     <string name="onboard_done">Bắt đầu</string>

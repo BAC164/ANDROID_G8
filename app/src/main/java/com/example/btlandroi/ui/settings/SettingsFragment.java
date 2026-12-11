@@ -24,7 +24,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 /**
  * Màn Cài đặt (T2.10). Chủ sở hữu: TV2.
- * Giao diện (chế độ tối, kiểu hiển thị tiền), lối vào Danh mục / Ví / Chuyển tiền, Giới thiệu và
+ * Giao diện (chế độ tối, kiểu hiển thị tiền, ngôn ngữ), lối vào Danh mục / Ví / Chuyển tiền, Giới thiệu và
  * Xóa toàn bộ dữ liệu (xác nhận 2 bước). Mục Nhắc nhở của TV4 thêm ở giai đoạn sau.
  */
 public class SettingsFragment extends Fragment {
@@ -56,6 +56,8 @@ public class SettingsFragment extends Fragment {
         });
         binding.swSymbol.setOnCheckedChangeListener((b, checked) ->
                 AppSettings.setShowCurrencySymbol(requireContext(), checked));
+        binding.tvLanguageValue.setText(LANGUAGE_LABELS[currentLanguageIndex()]);
+        binding.rowLanguage.setOnClickListener(v -> chooseLanguage());
 
         // --- Điều hướng
         binding.rowCategories.setOnClickListener(v -> go(R.id.action_settings_to_categories));
@@ -70,6 +72,39 @@ public class SettingsFragment extends Fragment {
         binding.rowReset.setOnClickListener(v -> confirmReset());
         binding.rowBackup.setOnClickListener(v -> createBackup.launch("quan-ly-chi-tieu.json"));
         binding.rowRestore.setOnClickListener(v -> pickBackup.launch(new String[]{"application/json", "*/*"}));
+    }
+
+    // ------------------------------------------------------------------ Ngôn ngữ
+
+    /** Thẻ ngôn ngữ cho từng lựa chọn; chuỗi rỗng = theo ngôn ngữ hệ thống. */
+    private static final String[] LANGUAGE_TAGS = {"", "vi", "en"};
+    private static final int[] LANGUAGE_LABELS = {
+            R.string.settings_language_system, R.string.settings_language_vi, R.string.settings_language_en};
+
+    private int currentLanguageIndex() {
+        androidx.core.os.LocaleListCompat locales = AppCompatDelegate.getApplicationLocales();
+        if (locales.isEmpty() || locales.get(0) == null) return 0;
+        String lang = locales.get(0).getLanguage();
+        for (int i = 1; i < LANGUAGE_TAGS.length; i++) {
+            if (LANGUAGE_TAGS[i].equals(lang)) return i;
+        }
+        return 0;
+    }
+
+    private void chooseLanguage() {
+        String[] items = new String[LANGUAGE_LABELS.length];
+        for (int i = 0; i < items.length; i++) items[i] = getString(LANGUAGE_LABELS[i]);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.settings_language)
+                .setSingleChoiceItems(items, currentLanguageIndex(), (d, which) -> {
+                    d.dismiss();
+                    if (which == currentLanguageIndex()) return;
+                    // AppCompat lưu lựa chọn và tạo lại Activity với ngôn ngữ mới.
+                    AppCompatDelegate.setApplicationLocales(
+                            androidx.core.os.LocaleListCompat.forLanguageTags(LANGUAGE_TAGS[which]));
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
     }
 
     private void go(int action) {

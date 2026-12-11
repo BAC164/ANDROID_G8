@@ -311,6 +311,11 @@
     <string name="settings_dynamic">Wallpaper colors (Material You)</string>
     <string name="settings_dynamic_desc">Android 12 or newer only</string>
     <string name="settings_dynamic_restart">Close and reopen the app to apply the new colors</string>
+    <string name="settings_language">Language</string>
+    <string name="period_month_label">Month %1$d/%2$d</string>
+    <string name="period_year_label">Year %1$d</string>
+    <string name="period_month_short">%1$d/%2$02d</string>
+    <string name="settings_language_system">System default</string>
     <string name="onboard_next">Next</string>
     <string name="onboard_skip">Skip</string>
     <string name="onboard_done">Get started</string>
